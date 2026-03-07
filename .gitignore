@@ -1,0 +1,31 @@
+node_modules/
+dist/
+.env
+.env.local
+.DS_Store
+*.pem
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.prettierignore
+# Build cache files
+*.tsbuildinfo
+vite.config.d.ts
+
+# IDE specific
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# Node
+package-lock.json
+yarn.lock
+
+# OS files
+Thumbs.db
+.DS_Store
