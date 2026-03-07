@@ -1,0 +1,178 @@
+import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+
+interface RoundEndScreenProps {
+  categoryName: string;
+  word: string;
+  onNewRound: () => void;
+  onChangeCategory: () => void;
+  onHome: () => void;
+}
+
+const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
+  categoryName,
+  word,
+  onNewRound,
+  onChangeCategory,
+  onHome,
+}) => {
+  const [showWord, setShowWord] = useState(false);
+  return (
+    <div className="space-bg min-h-screen flex items-center justify-center p-4">
+      <motion.div
+        className="w-full max-w-md space-y-6"
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5 }}
+      >
+        {/* Celebration */}
+        <motion.div
+          className="text-center"
+          animate={{
+            y: [0, -10, 0],
+            scale: [1, 1.05, 1],
+          }}
+          transition={{ duration: 2, repeat: Infinity }}
+        >
+          <p className="text-5xl sm:text-6xl md:text-7xl mb-3 sm:mb-4">🎉</p>
+          <h1 className="title-glow text-2xl sm:text-3xl md:text-4xl mb-2">¡Ronda Completa!</h1>
+          <p className="text-sm sm:text-base md:text-lg text-white/70">Todos los roles fueron asignados</p>
+        </motion.div>
+
+        {/* Word reveal - HIDDEN until requested */}
+        <motion.div
+          className="card-glow-cyan text-center py-6 sm:py-8 px-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <p className="text-xs sm:text-sm text-neon-cyan mb-4">¿Quieren saber cuál era la palabra?</p>
+          <motion.button
+            onClick={() => setShowWord(true)}
+            className="btn-neon btn-neon-yellow w-full py-3 sm:py-4 text-sm sm:text-base"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            👀 Ver Palabra
+          </motion.button>
+        </motion.div>
+
+        {/* Category info */}
+        <motion.div
+          className="text-center text-white/70 text-xs sm:text-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          <p>¿Qué pasó? ¿Los impostores adivinaron?</p>
+          <p className="text-xs mt-2">Comenta el resultado con tu grupo</p>
+        </motion.div>
+
+        {/* Buttons */}
+        <motion.div
+          className="space-y-2 sm:space-y-3 pt-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4, staggerChildren: 0.1 }}
+        >
+          {/* New round */}
+          <motion.button
+            onClick={onNewRound}
+            className="btn-neon btn-neon-green w-full py-3 sm:py-4 text-sm sm:text-base"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            🔄 Nueva Ronda
+          </motion.button>
+
+          {/* Change category */}
+          <motion.button
+            onClick={onChangeCategory}
+            className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            📁 Cambiar Categoría
+          </motion.button>
+
+          {/* Home */}
+          <motion.button
+            onClick={onHome}
+            className="btn-neon btn-neon-purple w-full py-3 sm:py-4 text-sm sm:text-base"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            🏠 Salir al Inicio
+          </motion.button>
+        </motion.div>
+
+        {/* Footer */}
+        <motion.div
+          className="text-center pt-4 text-white/50 text-xs"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6 }}
+        >
+          <p>Game by @LucioDelCorroRaffetto</p>
+        </motion.div>
+
+        {/* Word Reveal Modal */}
+        {showWord && (
+          <motion.div
+            className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowWord(false)}
+          >
+            <motion.div
+              className="card-glow-cyan max-w-md w-full"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="text-center py-8 px-6">
+                <motion.div
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                  className="mb-4"
+                >
+                  <p className="text-4xl sm:text-5xl mb-4">🔤</p>
+                </motion.div>
+
+                <p className="text-xs sm:text-sm text-neon-cyan mb-3">LA PALABRA ERA:</p>
+                <motion.p
+                  className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-transparent bg-gradient-to-r from-neon-yellow via-neon-pink to-neon-cyan bg-clip-text uppercase break-words mb-4"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  {word}
+                </motion.p>
+                <p className="text-xs text-neon-cyan/70 font-semibold mb-6">{categoryName}</p>
+
+                <motion.button
+                  onClick={() => setShowWord(false)}
+                  className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  Volver
+                </motion.button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
+};
+
+export default RoundEndScreen;
