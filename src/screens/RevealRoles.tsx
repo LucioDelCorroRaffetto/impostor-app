@@ -67,7 +67,12 @@ const RevealRolesScreen: React.FC<RevealRolesScreenProps> = ({
         animate={{ opacity: 1, x: 0 }}
         title="Volver atras"
       >
-        <ChevronRight size={28} strokeWidth={3} className="transform rotate-180 text-white" />
+        <ChevronRight
+          size={28}
+          strokeWidth={3}
+          color="#ffffff"
+          className="transform rotate-180 text-white shrink-0"
+        />
       </motion.button>
 
       {/* Main content - centered and responsive */}

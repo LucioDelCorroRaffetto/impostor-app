@@ -178,8 +178,7 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
           className="btn-neon btn-neon-purple p-2 sm:p-3 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12"
           aria-label="Volver"
         >
-          <ChevronLeft size={20} className="block sm:hidden" />
-          <ChevronLeft size={24} className="hidden sm:block" />
+          <ChevronLeft size={22} color="#ffffff" strokeWidth={2.6} className="shrink-0" />
         </button>
         <h1 className="title-glow text-xl sm:text-2xl md:text-3xl">Categorías</h1>
       </motion.div>

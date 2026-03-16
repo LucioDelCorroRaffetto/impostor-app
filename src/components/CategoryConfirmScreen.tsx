@@ -86,7 +86,7 @@ const CategoryConfirmScreen: React.FC<CategoryConfirmScreenProps> = ({
             disabled={isLoading}
             className="btn-neon btn-neon-purple px-6 py-3 text-base font-bold flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={18} color="#ffffff" strokeWidth={2.6} className="shrink-0" />
             Volver
           </button>
         </div>

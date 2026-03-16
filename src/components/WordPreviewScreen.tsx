@@ -71,7 +71,7 @@ const WordPreviewScreen: React.FC<WordPreviewScreenProps> = ({
             disabled={isLoading}
             className="flex-1 btn-neon btn-neon-purple px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={16} color="#ffffff" strokeWidth={2.6} className="shrink-0" />
             Atrás
           </button>
 

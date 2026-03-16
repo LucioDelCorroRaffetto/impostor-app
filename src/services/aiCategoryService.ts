@@ -145,6 +145,27 @@ export async function generateCategoryWords(category: string): Promise<string[]>
   }
 }
 
+function formatAbsurdCategoryName(raw: string): string {
+  const MAX_LENGTH = 38;
+  if (!raw) return 'categoría absurda';
+
+  const trimmed = raw.trim();
+
+  // Capitalizar primera letra para que se vea prolijo
+  const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+
+  if (capitalized.length <= MAX_LENGTH) {
+    return capitalized;
+  }
+
+  // Si es muy larga, la recortamos en el último espacio antes del límite
+  const slice = capitalized.slice(0, MAX_LENGTH);
+  const lastSpace = slice.lastIndexOf(' ');
+  const base = lastSpace > 20 ? slice.slice(0, lastSpace) : slice;
+
+  return `${base}...`;
+}
+
 export async function generateRandomAbsurdCategory(): Promise<string> {
   try {
     const response = await fetch('/api/generate-category', {
@@ -193,18 +214,23 @@ export async function generateRandomAbsurdCategory(): Promise<string> {
 
     const safeParsed = Array.isArray(parsed) && parsed.length > 0 ? parsed : fallbackCategories;
 
-    const availableCategories = safeParsed.filter(cat => !usedAbsurdCategories.has(cat.toLowerCase()));
+    const availableCategories = safeParsed.filter(
+      (cat) => typeof cat === 'string' && !usedAbsurdCategories.has(cat.toLowerCase())
+    );
 
     if (availableCategories.length === 0) {
       usedAbsurdCategories.clear();
       availableCategories.push(...parsed);
     }
 
-    const selectedCategory = availableCategories[Math.floor(Math.random() * availableCategories.length)];
+    const selectedCategory =
+      availableCategories[Math.floor(Math.random() * availableCategories.length)];
 
-    usedAbsurdCategories.add(selectedCategory.toLowerCase());
+    const formatted = formatAbsurdCategoryName(selectedCategory);
 
-    return selectedCategory;
+    usedAbsurdCategories.add(formatted.toLowerCase());
+
+    return formatted;
   } catch (error) {
     if (error instanceof Error) {
       throw new Error(
