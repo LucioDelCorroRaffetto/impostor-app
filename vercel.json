@@ -2,7 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "env": {
-    "OPENROUTER_API_KEY": "@openrouter_api_key"
+    "OPENROUTER_API_KEY": "openrouter_api_key"
   },
   "functions": {
     "api/generate-category.ts": {
