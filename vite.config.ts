@@ -4,14 +4,15 @@ import react from '@vitejs/plugin-react'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/impostor-app/',
+  base: '/',
   server: {
-    port: 3000,
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:3003',
-        rewrite: (path) => path, // Keep the path as is
+      port: 3000,
+      proxy: {
+          '/api': {
+              target: 'http://localhost:3001',
+              changeOrigin: true,
+              rewrite: function (path) { return path; }, // Keep the path as is
+          },
       },
-    },
   },
-})
+});
