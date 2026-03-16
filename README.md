@@ -43,6 +43,51 @@ Un juego de fiesta para pasar el teléfono entre jugadores. Perfecto para reunio
 
 **Total: 1,600+ palabras en español**
 
+## 🤖 Características de IA
+
+### Categorías Generadas por IA
+
+Además de las 13 categorías predefinidas, puedes crear categorías personalizadas usando IA:
+
+#### **✨ Categoría Personalizada**
+- Escribe cualquier tema (ej: "Películas de terror", "Videojuegos de los 90s")
+- La IA genera 30 palabras nuevas en español relacionadas con el tema
+- Visualiza un preview antes de usarla
+- Opción para regenerar las palabras si no te gustan
+
+#### **🎲 Categoría Absurda**
+- Genera automáticamente una categoría aleatoria absurda
+- La IA crea tanto el nombre como las palabras
+- Ejemplos: "Cosas que diría un villano", "Objetos en una nave espacial"
+- Perfecto para jugar algo impredecible
+
+### Tecnología
+
+- **OpenRouter API** - Acceso a múltiples modelos de IA (GPT-4, Claude, etc.)
+- **Serverless Proxy** - API key protegida en el backend (Vercel Functions)
+- **Caché Local** - Las categorías generadas se guardan 7 días
+- **Validación de Palabras** - Todas las palabras se validan antes de usarlas
+  - Solo palabras en español
+  - Sin frases multi-palabra
+  - Mínimo 3 caracteres
+  - Sin duplicados
+
+### Cómo Usar
+
+1. **Desde la pantalla de categorías**, haz clic en "✨ Categoría Personalizada"
+2. Escribe el tema que quieras (ej: "Dinosaurios", "Comida rápida")
+3. Haz clic en "Generar"
+4. Revisa las 30 palabras generadas en el preview
+5. Haz clic en "Usar Categoría" para jugar
+6. (Opcional) Haz clic en "Regenerar" si quieres otras palabras del mismo tema
+
+### Seguridad
+
+- ✅ No almacenamos tus datos
+- ✅ La API key nunca se expone en el cliente
+- ✅ Usa Vercel Functions como proxy seguro
+- ✅ Todo funciona desde tu localStorage
+
 ## Stack Tecnológico 🛠️
 
 - **React** - Librería de UI
@@ -52,221 +97,13 @@ Un juego de fiesta para pasar el teléfono entre jugadores. Perfecto para reunio
 - **Framer Motion** - Animaciones suaves
 - **PWA** - Instalable en móviles
 
-## Instalación Local 💻
-
-### Requisitos
-- Node.js 18+ 
-- npm 8+
-
-### Pasos
-
-```bash
-# Clonar el repositorio
-git clone https://github.com/tu-usuario/impostor-app.git
-cd impostor-app
-
-# Instalar dependencias
-npm install
-
-# Ejecutar en desarrollo
-npm run dev
-
-# Construir para producción
-npm run build
-
-# Vista previa del build
-npm run preview
-```
-
-El sitio estará disponible en `http://localhost:3000/impostor-app/`
-
-## Desarrollo 🚀
-
-### Estructura del Proyecto
-
-```
-src/
-├── components/          # Componentes reutilizables
-│   ├── CategoryCard.tsx
-│   ├── PlayerReveal.tsx
-│   ├── RoleCard.tsx
-│   └── SetupControls.tsx
-├── screens/             # Pantallas principales
-│   ├── Home.tsx
-│   ├── CategorySelect.tsx
-│   ├── GameSetup.tsx
-│   ├── RevealRoles.tsx
-│   └── RoundEnd.tsx
-├── data/
-│   └── categories.ts    # 1,600+ palabras en 13 categorías
-├── utils/
-│   ├── wordSelector.ts  # Lógica de selección de palabras sin repetición
-│   └── roleGenerator.ts # Asignación aleatoria de roles
-├── App.tsx              # Componente principal
-├── index.css            # Estilos globales + Tailwind
-└── main.tsx             # Punto de entrada
-```
-
-### Scripts Disponibles
-
-```bash
-npm run dev       # Iniciar servidor de desarrollo
-npm run build     # Construir para producción
-npm run preview   # Pre-visualizar build
-```
-
-## Despliegue en GitHub Pages 🌐
-
-### Método 1: Automático con GitHub Actions
-
-1. **Crear el repositorio en GitHub**
-   - Ir a https://github.com/new
-   - Nombre: `impostor-app`
-   - Hacer público ✓
-
-2. **Clonar y pushear el código**
-   ```bash
-   git clone <tu-repo>
-   cd impostor-app
-   npm install
-   git add .
-   git commit -m "Initial commit"
-   git push origin main
-   ```
-
-3. **Crear workflow de GitHub Actions**
-   - Crear archivo `.github/workflows/deploy.yml`:
-
-```yaml
-name: Deploy to GitHub Pages
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18
-          cache: 'npm'
-      
-      - name: Install dependencies
-        run: npm ci
-      
-      - name: Build
-        run: npm run build
-      
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-```
-
-4. **Habilitar GitHub Pages**
-   - Ir a Settings → Pages
-   - Source: Deploy from a branch
-   - Branch: `gh-pages` / `/(root)`
-   - Guardar
-
-5. **Esperar el deploy**
-   - Ir a Actions para ver el progreso
-   - En ~1 minuto estará disponible en:
-   - `https://tu-usuario.github.io/impostor-app/`
-
-### Método 2: Deploy Manual
-
-```bash
-# Construir
-npm run build
-
-# Crear rama gh-pages si no existe
-git checkout --orphan gh-pages
-
-# Limpiar y copiar archivos
-npm install -g gh-pages
-npx gh-pages -d dist
-
-# La app estará en: https://tu-usuario.github.io/impostor-app/
-```
-
-### Método 3: Netlify (Alternativa)
-
-```bash
-# Conectar tu repo en netlify.com
-# Build command: npm run build
-# Publish directory: dist
-# Base directory: /
-```
-
-## Almacenamiento Local 💾
-
-El juego guarda automáticamente las palabras usadas en localStorage para evitar repeticiones:
-
-```
-Key: impostor_used_words
-Value: { categoryId: [usadas palabras] }
-```
-
-Para limpiar el historial:
-```javascript
-localStorage.removeItem('impostor_used_words');
-```
-
 ## Características Futuras 🔮
 
 - [ ] Modo multijugador en línea
 - [ ] Agregar más categorías
-- [ ] Efectos de sonido y vibración mejorados
-- [ ] Dark mode toggle
+- [ ] Efectos de sonido mejorados
 - [ ] Leaderboards
 - [ ] Compartir partidas
-
-## Problemas Comunes 🐛
-
-**El app no carga después de deploy en GitHub Pages**
-- Asegúrate que `base: '/impostor-app/'` esté en `vite.config.ts`
-- Limpia caché navegador (Ctrl+Shift+Delete)
-
-**Las palabras se repiten**
-- Borra localStorage: `localStorage.clear()`
-- Recarga la página
-
-**Las animaciones son lentas en móvil**
-- Es normal en dispositivos antiguos
-- Las animaciones se adaptarán automáticamente
-
-## Contribuciones 🤝
-
-¡Las contribuciones son bienvenidas!
-
-1. Fork el proyecto
-2. Crear rama: `git checkout -b feature/MiFeature`
-3. Commit: `git commit -m 'Agregar MiFeature'`
-4. Push: `git push origin feature/MiFeature`
-5. Pull Request
-
-## Sugerencias de Palabras 📝
-
-Para agregar más palabras, edita `src/data/categories.ts`:
-
-```typescript
-{
-  id: "mi-categoria",
-  name: "Mi Categoría",
-  words: [
-    "palabra1",
-    "palabra2",
-    // ... más palabras
-  ]
-}
-```
 
 ## Licencia 📄
 

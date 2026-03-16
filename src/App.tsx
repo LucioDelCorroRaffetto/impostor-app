@@ -21,10 +21,12 @@ interface GameState {
   screen: Screen;
   selectedCategory: string | null;
   categoryName: string;
+  categoryWords: string[];
   players: GamePlayer[];
   word: string;
   playerCount: number;
   impostorCount: number;
+  starterPlayerNumber: number;
 }
 
 function App() {
@@ -32,32 +34,41 @@ function App() {
     screen: 'home',
     selectedCategory: null,
     categoryName: '',
+    categoryWords: [],
     players: [],
     word: '',
     playerCount: 0,
     impostorCount: 0,
+    starterPlayerNumber: 0,
   });
 
   const handlePlayClick = () => {
     setGameState(prev => ({ ...prev, screen: 'category-select' }));
   };
 
-  const handleCategorySelect = (categoryId: string) => {
-    const category = categories.find(c => c.id === categoryId);
+  const handleCategorySelect = (categoryId: string, categoryData?: { name: string; words: string[] }) => {
+    let category: typeof categories[0] | undefined;
+    
+    if (categoryData) {
+      category = { id: categoryId, name: categoryData.name, words: categoryData.words };
+    } else {
+      category = categories.find(c => c.id === categoryId);
+    }
+    
     if (category) {
       setGameState(prev => ({
         ...prev,
         screen: 'game-setup',
         selectedCategory: categoryId,
         categoryName: category.name,
+        categoryWords: category.words,
       }));
     }
   };
 
   const handleStartGame = (players: number, impostors: number) => {
-    const category = categories.find(c => c.id === gameState.selectedCategory);
-    if (category) {
-      const word = selectWord(gameState.selectedCategory!, category.words);
+    if (gameState.categoryWords.length > 0) {
+      const word = selectWord(gameState.selectedCategory!, gameState.categoryWords);
       const gamePlayers = generateRoles(players, impostors);
 
       setGameState(prev => ({
@@ -71,14 +82,13 @@ function App() {
     }
   };
 
-  const handleRevealComplete = () => {
-    setGameState(prev => ({ ...prev, screen: 'round-end' }));
+  const handleRevealComplete = (starterPlayerNumber: number) => {
+    setGameState(prev => ({ ...prev, screen: 'round-end', starterPlayerNumber }));
   };
 
   const handleNewRound = () => {
-    const category = categories.find(c => c.id === gameState.selectedCategory);
-    if (category) {
-      const word = selectWord(gameState.selectedCategory!, category.words);
+    if (gameState.categoryWords.length > 0) {
+      const word = selectWord(gameState.selectedCategory!, gameState.categoryWords);
       const gamePlayers = generateRoles(gameState.playerCount, gameState.impostorCount);
 
       setGameState(prev => ({
@@ -191,6 +201,7 @@ function App() {
         >
           <RoundEndScreen
             categoryName={gameState.categoryName}
+            starterPlayerNumber={gameState.starterPlayerNumber}
             word={gameState.word}
             onNewRound={handleNewRound}
             onChangeCategory={handleChangeCategory}

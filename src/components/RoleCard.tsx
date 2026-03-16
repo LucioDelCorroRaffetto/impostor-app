@@ -9,10 +9,8 @@ interface RoleCardProps {
 }
 
 const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap }) => {
-  // Trigger vibration when impostor is revealed
   useEffect(() => {
     if (isImpostor && isRevealed && typeof navigator !== 'undefined' && navigator.vibrate) {
-      // Pattern: 300ms vibration
       navigator.vibrate(300);
     }
   }, [isImpostor, isRevealed]);
@@ -50,7 +48,7 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
   if (isImpostor) {
     return (
       <motion.div
-        className="w-full rounded-2xl"
+        className="w-full rounded-2xl overflow-hidden"
         initial={{ scale: 0.7, opacity: 0 }}
         animate={{ scale: 1, opacity: 1, x: [0, -3, 3, -3, 0], rotateZ: [0, -0.5, 0.5, -0.5, 0] }}
         transition={{
@@ -108,7 +106,7 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
                 y: [0, -5, 0],
               }}
               transition={{ duration: 1, repeat: Infinity }}
-              className="text-5xl sm:text-6xl md:text-7xl font-display font-black text-center text-red-100"
+              className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-center text-red-100 whitespace-nowrap leading-tight"
             >
               IMPOSTOR
             </motion.div>

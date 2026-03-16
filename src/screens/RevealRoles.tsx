@@ -9,7 +9,7 @@ import { GamePlayer } from '../utils/roleGenerator';
 interface RevealRolesScreenProps {
   players: GamePlayer[];
   word: string;
-  onComplete: () => void;
+  onComplete: (starterPlayerNumber: number) => void;
   onBack: () => void;
 }
 
@@ -47,7 +47,9 @@ const RevealRolesScreen: React.FC<RevealRolesScreenProps> = ({
 
   const handleNext = () => {
     if (isLastPlayer) {
-      onComplete();
+      const starterIndex = Math.floor(Math.random() * players.length);
+      const starterPlayerNumber = players[starterIndex].id;
+      onComplete(starterPlayerNumber);
     } else {
       setCurrentPlayerIndex(currentPlayerIndex + 1);
     }

@@ -43,9 +43,9 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           <ChevronLeft size={20} className="sm:hidden" />
           <ChevronLeft size={24} className="hidden sm:block" />
         </button>
-        <div className="min-w-0">
-          <p className="text-xs sm:text-sm text-white/50">Categoría:</p>
-          <h1 className="title-glow text-lg sm:text-xl md:text-2xl truncate">{categoryName}</h1>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs sm:text-sm text-white/50 truncate">Categoría:</p>
+          <h1 className="title-glow text-base sm:text-lg md:text-xl break-words leading-snug line-clamp-3 max-w-xs">{categoryName}</h1>
         </div>
       </motion.div>
 

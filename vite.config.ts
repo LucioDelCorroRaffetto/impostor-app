@@ -7,5 +7,11 @@ export default defineConfig({
   base: '/impostor-app/',
   server: {
     port: 3000,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:3003',
+        rewrite: (path) => path, // Keep the path as is
+      },
+    },
   },
 })

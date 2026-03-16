@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 interface RoundEndScreenProps {
   categoryName: string;
   word: string;
+  starterPlayerNumber: number;
   onNewRound: () => void;
   onChangeCategory: () => void;
   onHome: () => void;
@@ -12,6 +13,7 @@ interface RoundEndScreenProps {
 const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
   categoryName,
   word,
+  starterPlayerNumber,
   onNewRound,
   onChangeCategory,
   onHome,
@@ -57,15 +59,27 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
           </motion.button>
         </motion.div>
 
-        {/* Category info */}
+        {/* Starter player announcement */}
         <motion.div
-          className="text-center text-white/70 text-xs sm:text-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          className="card-glow-pink text-center py-6 sm:py-8 px-4 border-2 border-neon-pink/50 rounded-3xl"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <p>¿Qué pasó? ¿Los impostores adivinaron?</p>
-          <p className="text-xs mt-2">Comenta el resultado con tu grupo</p>
+          <p className="text-xs sm:text-sm text-neon-pink mb-2">🎯 QUIÉN EMPIEZA</p>
+
+          <div className="relative inline-flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-neon-pink/30 via-neon-purple/20 to-neon-cyan/20 blur-lg" />
+            <motion.p
+              className="relative text-4xl sm:text-5xl md:text-6xl font-display font-black text-transparent bg-gradient-to-r from-neon-pink to-neon-purple bg-clip-text"
+              animate={{ scale: [1, 1.05, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              JUGADOR {starterPlayerNumber}
+            </motion.p>
+          </div>
+
+          <p className="text-xs sm:text-sm text-neon-pink/75 mt-3">¡Empieza diciendo tu palabra!</p>
         </motion.div>
 
         {/* Buttons */}

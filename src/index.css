@@ -245,6 +245,64 @@ body {
   }
 }
 
+@keyframes bubble {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 1;
+  }
+}
+
+.bubble-loader {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bubble-loader span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, rgba(0, 217, 255, 0.8), rgba(0, 217, 255, 0.2));
+  box-shadow: 0 0 12px rgba(0, 217, 255, 0.8);
+  animation: bubble 0.9s ease-in-out infinite;
+}
+
+.bubble-loader span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.bubble-loader span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes burst {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.burst-particle {
+  position: fixed;
+  pointer-events: none;
+}
+
+.burst-item {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: burst 0.8s ease-out forwards;
+}
+
 @keyframes flip-reveal {
   0% {
     transform: rotateY(-90deg);

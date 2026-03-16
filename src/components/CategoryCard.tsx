@@ -33,7 +33,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   return (
     <motion.button
       onClick={onClick}
-      className={`rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 relative overflow-hidden w-full ${
+      className={`rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 relative overflow-hidden w-full min-h-[120px] flex flex-col justify-center ${
         isSelected
           ? 'card-glow-cyan border-2 border-neon-cyan'
           : 'card-glow border-2 border-neon-pink hover:border-neon-cyan'
@@ -41,7 +41,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      animate={{ opacity: 1, y: 0, scale: isSelected ? [1, 1.03, 1] : 1 }}
       transition={{ duration: 0.3 }}
     >
       <div className="flex flex-col items-center gap-1 sm:gap-2">
