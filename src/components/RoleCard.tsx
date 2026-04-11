@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import React, { useEffect } from 'react';
+import { vibrate } from '../utils/haptics';
 
 interface RoleCardProps {
   word?: string;
@@ -10,8 +11,8 @@ interface RoleCardProps {
 
 const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap }) => {
   useEffect(() => {
-    if (isImpostor && isRevealed && typeof navigator !== 'undefined' && navigator.vibrate) {
-      navigator.vibrate(300);
+    if (isImpostor && isRevealed) {
+      vibrate(200);
     }
   }, [isImpostor, isRevealed]);
 
@@ -106,7 +107,7 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
                 y: [0, -5, 0],
               }}
               transition={{ duration: 1, repeat: Infinity }}
-              className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-center text-red-100 whitespace-nowrap leading-tight"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black text-center text-red-100 leading-tight"
             >
               IMPOSTOR
             </motion.div>

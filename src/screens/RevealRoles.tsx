@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import PlayerReveal from '../components/PlayerReveal';
 import PrivacyScreen from '../components/PrivacyScreen';
@@ -65,13 +65,14 @@ const RevealRolesScreen: React.FC<RevealRolesScreenProps> = ({
         whileTap={{ scale: 0.9 }}
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        title="Volver atras"
+        aria-label="Volver atrás"
+        title="Volver atrás"
       >
-        <ChevronRight
+        <ChevronLeft
           size={28}
           strokeWidth={3}
           color="#ffffff"
-          className="transform rotate-180 text-white shrink-0"
+          className="shrink-0"
         />
       </motion.button>
 

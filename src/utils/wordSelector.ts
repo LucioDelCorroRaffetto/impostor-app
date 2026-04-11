@@ -5,33 +5,47 @@ export interface UsedWordsData {
 }
 
 export function getUsedWords(): UsedWordsData {
-  const stored = localStorage.getItem(USED_WORDS_KEY);
-  return stored ? JSON.parse(stored) : {};
+  try {
+    const stored = localStorage.getItem(USED_WORDS_KEY);
+    return stored ? JSON.parse(stored) : {};
+  } catch {
+    return {};
+  }
 }
 
 export function saveUsedWords(data: UsedWordsData): void {
-  localStorage.setItem(USED_WORDS_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(USED_WORDS_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage errors silently
+  }
 }
 
 export function selectWord(categoryId: string, availableWords: string[]): string {
   const allUsedWords = getUsedWords();
   const usedInCategory = allUsedWords[categoryId] || [];
 
-  const availableUnused = availableWords.filter(word => !usedInCategory.includes(word));
+  let availableUnused = availableWords.filter(word => !usedInCategory.includes(word));
 
-  let wordToUse: string;
+  // All words used: reset history but exclude the last-played word to avoid immediate repetition
   if (availableUnused.length === 0) {
-    wordToUse = availableWords[Math.floor(Math.random() * availableWords.length)];
+    const lastUsed = usedInCategory[usedInCategory.length - 1];
+    availableUnused = availableWords.filter(word => word !== lastUsed);
+    // Edge case: only 1 word in the category
+    if (availableUnused.length === 0) {
+      availableUnused = availableWords;
+    }
     allUsedWords[categoryId] = [];
-  } else {
-    wordToUse = availableUnused[Math.floor(Math.random() * availableUnused.length)];
   }
+
+  const wordToUse = availableUnused[Math.floor(Math.random() * availableUnused.length)];
 
   if (!allUsedWords[categoryId]) {
     allUsedWords[categoryId] = [];
   }
   allUsedWords[categoryId].push(wordToUse);
 
+  // Once all words cycled through, keep only the last one to anchor the next reset
   if (allUsedWords[categoryId].length >= availableWords.length) {
     allUsedWords[categoryId] = [wordToUse];
   }

@@ -38,6 +38,7 @@ const SetupControls: React.FC<SetupControlsProps> = ({
             <motion.button
               onClick={() => onPlayersChange(Math.max(minPlayers, players - 1))}
               disabled={players <= minPlayers}
+              aria-label="Quitar jugador"
               className="btn-neon btn-neon-cyan disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center py-3 sm:py-4 px-4 sm:px-5 rounded-lg"
               whileTap={{ scale: 0.9 }}
             >
@@ -57,6 +58,7 @@ const SetupControls: React.FC<SetupControlsProps> = ({
             <motion.button
               onClick={() => onPlayersChange(Math.min(maxPlayers, players + 1))}
               disabled={players >= maxPlayers}
+              aria-label="Agregar jugador"
               className="btn-neon btn-neon-cyan disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center py-3 sm:py-4 px-4 sm:px-5 rounded-lg"
               whileTap={{ scale: 0.9 }}
             >
@@ -94,6 +96,7 @@ const SetupControls: React.FC<SetupControlsProps> = ({
             <motion.button
               onClick={() => onImpostorsChange(Math.max(1, impostors - 1))}
               disabled={impostors <= 1}
+              aria-label="Quitar impostor"
               className="btn-neon btn-neon-purple disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center py-3 sm:py-4 px-4 sm:px-5 rounded-lg"
               whileTap={{ scale: 0.9 }}
             >
@@ -113,6 +116,7 @@ const SetupControls: React.FC<SetupControlsProps> = ({
             <motion.button
               onClick={() => onImpostorsChange(Math.min(maxImpostors, impostors + 1))}
               disabled={impostors >= maxImpostors}
+              aria-label="Agregar impostor"
               className="btn-neon btn-neon-purple disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center py-3 sm:py-4 px-4 sm:px-5 rounded-lg"
               whileTap={{ scale: 0.9 }}
             >

@@ -19,6 +19,14 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
   onHome,
 }) => {
   const [showWord, setShowWord] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'category' | 'home' | null>(null);
+
+  const handleConfirm = () => {
+    if (confirmAction === 'category') onChangeCategory();
+    if (confirmAction === 'home') onHome();
+    setConfirmAction(null);
+  };
+
   return (
     <div className="space-bg min-h-screen flex items-center justify-center p-4">
       <motion.div
@@ -103,7 +111,7 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
 
           {/* Change category */}
           <motion.button
-            onClick={onChangeCategory}
+            onClick={() => setConfirmAction('category')}
             className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -115,7 +123,7 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
 
           {/* Home */}
           <motion.button
-            onClick={onHome}
+            onClick={() => setConfirmAction('home')}
             className="btn-neon btn-neon-purple w-full py-3 sm:py-4 text-sm sm:text-base"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -135,56 +143,103 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
         >
           <p>Game by @LucioDelCorroRaffetto</p>
         </motion.div>
+      </motion.div>
 
-        {/* Word Reveal Modal */}
-        {showWord && (
+      {/* Word Reveal Modal */}
+      {showWord && (
+        <motion.div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setShowWord(false)}
+        >
           <motion.div
-            className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowWord(false)}
+            className="card-glow-cyan max-w-md w-full"
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring' }}
+            onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
-              className="card-glow-cyan max-w-md w-full"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="text-center py-8 px-6">
-                <motion.div
-                  animate={{ scale: [1, 1.1, 1] }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                  className="mb-4"
-                >
-                  <p className="text-4xl sm:text-5xl mb-4">🔤</p>
-                </motion.div>
+            <div className="text-center py-8 px-6">
+              <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+                className="mb-4"
+              >
+                <p className="text-4xl sm:text-5xl mb-4">🔤</p>
+              </motion.div>
 
-                <p className="text-xs sm:text-sm text-neon-cyan mb-3">LA PALABRA ERA:</p>
-                <motion.p
-                  className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-transparent bg-gradient-to-r from-neon-yellow via-neon-pink to-neon-cyan bg-clip-text uppercase break-words mb-4"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                >
-                  {word}
-                </motion.p>
-                <p className="text-xs text-neon-cyan/70 font-semibold mb-6">{categoryName}</p>
+              <p className="text-xs sm:text-sm text-neon-cyan mb-3">LA PALABRA ERA:</p>
+              <motion.p
+                className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-transparent bg-gradient-to-r from-neon-yellow via-neon-pink to-neon-cyan bg-clip-text uppercase break-words mb-4"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                {word}
+              </motion.p>
+              <p className="text-xs text-neon-cyan/70 font-semibold mb-6">{categoryName}</p>
 
+              <motion.button
+                onClick={() => setShowWord(false)}
+                className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                Volver
+              </motion.button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+
+      {/* Confirmation Modal */}
+      {confirmAction && (
+        <motion.div
+          className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setConfirmAction(null)}
+        >
+          <motion.div
+            className="card-glow max-w-sm w-full border-2 border-neon-purple/60 rounded-2xl"
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="py-8 px-6 space-y-4">
+              <p className="text-2xl sm:text-3xl text-center">⚠️</p>
+              <p className="text-base sm:text-lg font-bold text-white text-center">
+                {confirmAction === 'category' ? '¿Cambiar categoría?' : '¿Salir al inicio?'}
+              </p>
+              <p className="text-xs sm:text-sm text-white/60 text-center">
+                Se perderá la configuración actual de la ronda.
+              </p>
+              <div className="flex flex-col gap-2 pt-2">
                 <motion.button
-                  onClick={() => setShowWord(false)}
-                  className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
-                  whileHover={{ scale: 1.05 }}
+                  onClick={handleConfirm}
+                  className="btn-neon btn-neon-pink py-3 text-sm"
+                  style={{ display: 'block', width: '100%' }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  Volver
+                  Confirmar
+                </motion.button>
+                <motion.button
+                  onClick={() => setConfirmAction(null)}
+                  className="btn-neon btn-neon-purple py-3 text-sm"
+                  style={{ display: 'block', width: '100%' }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  Cancelar
                 </motion.button>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
-        )}
-      </motion.div>
+        </motion.div>
+      )}
     </div>
   );
 };

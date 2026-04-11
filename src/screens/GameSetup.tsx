@@ -38,6 +38,7 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       >
         <button
           onClick={onBack}
+          aria-label="Volver a categorías"
           className="btn-neon btn-neon-purple p-2 sm:p-3 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0"
         >
           <ChevronLeft size={22} color="#ffffff" strokeWidth={2.6} className="shrink-0" />

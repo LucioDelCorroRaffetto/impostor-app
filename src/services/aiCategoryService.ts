@@ -26,9 +26,29 @@ function getCacheStorage(): CacheStorage {
 function saveCacheStorage(storage: CacheStorage): void {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(storage));
-  } catch (e) {
-    console.error('Failed to save category cache:', e);
+  } catch (e: unknown) {
+    // If quota exceeded, evict the oldest entry and retry once
+    const isQuotaError =
+      e instanceof DOMException &&
+      (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+    if (isQuotaError) {
+      try {
+        const entries = Object.entries(storage).sort(
+          ([, a], [, b]) => a.createdAt - b.createdAt
+        );
+        if (entries.length > 1) {
+          delete storage[entries[0][0]];
+          localStorage.setItem(CACHE_KEY, JSON.stringify(storage));
+        }
+      } catch {
+        // Give up silently — cache is nice-to-have, not critical
+      }
+    }
   }
+}
+
+function sanitizeCacheKey(raw: string): string {
+  return raw.toLowerCase().trim().replace(/[^a-z0-9áéíóúüñ\s-]/gi, '').slice(0, 100);
 }
 
 function isCacheValid(createdAt: number): boolean {
@@ -36,7 +56,7 @@ function isCacheValid(createdAt: number): boolean {
 }
 
 export async function generateCategoryWords(category: string): Promise<string[]> {
-  const cacheKey = category.toLowerCase().trim();
+  const cacheKey = sanitizeCacheKey(category);
   const storage = getCacheStorage();
   const cached = storage[cacheKey];
 
@@ -97,36 +117,13 @@ export async function generateCategoryWords(category: string): Promise<string[]>
 
     const sanitized = sanitizeWords(parsed);
 
-    const MIN_WORDS = 30;
-    let finalWords = sanitized;
+    // 10 unique words is enough for a party game — the word selector handles repetition gracefully.
+    // We never pad with unrelated generic words since they break the game experience.
+    const MIN_WORDS = 10;
+    const finalWords = sanitized;
 
     if (sanitized.length < MIN_WORDS) {
-      console.warn(
-        `Only ${sanitized.length} valid words generated, filling with fallback`
-      );
-
-      const fallbackWords = [
-        "objeto",
-        "cosa",
-        "artefacto",
-        "elemento",
-        "figura",
-        "forma",
-        "pieza",
-        "utensilio",
-        "herramienta",
-        "aparato"
-      ];
-
-      finalWords = [...sanitized];
-      while (finalWords.length < MIN_WORDS) {
-        const randomFallback = fallbackWords[
-          Math.floor(Math.random() * fallbackWords.length)
-        ];
-        if (!finalWords.includes(randomFallback)) {
-          finalWords.push(randomFallback);
-        }
-      }
+      throw new Error(`No se generaron suficientes palabras para esta categoría (${sanitized.length}). Intentá con una categoría más específica.`);
     }
 
 
@@ -145,25 +142,10 @@ export async function generateCategoryWords(category: string): Promise<string[]>
   }
 }
 
-function formatAbsurdCategoryName(raw: string): string {
-  const MAX_LENGTH = 38;
-  if (!raw) return 'categoría absurda';
-
+function formatCategoryName(raw: string): string {
+  if (!raw) return 'categoría aleatoria';
   const trimmed = raw.trim();
-
-  // Capitalizar primera letra para que se vea prolijo
-  const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-
-  if (capitalized.length <= MAX_LENGTH) {
-    return capitalized;
-  }
-
-  // Si es muy larga, la recortamos en el último espacio antes del límite
-  const slice = capitalized.slice(0, MAX_LENGTH);
-  const lastSpace = slice.lastIndexOf(' ');
-  const base = lastSpace > 20 ? slice.slice(0, lastSpace) : slice;
-
-  return `${base}...`;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
 export async function generateRandomAbsurdCategory(): Promise<string> {
@@ -174,8 +156,7 @@ export async function generateRandomAbsurdCategory(): Promise<string> {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        category:
-          'absurd, funny, and unusual category names for a party game in Spanish',
+        category: 'random category names for a party game in Spanish',
       }),
     });
 
@@ -226,7 +207,7 @@ export async function generateRandomAbsurdCategory(): Promise<string> {
     const selectedCategory =
       availableCategories[Math.floor(Math.random() * availableCategories.length)];
 
-    const formatted = formatAbsurdCategoryName(selectedCategory);
+    const formatted = formatCategoryName(selectedCategory);
 
     usedAbsurdCategories.add(formatted.toLowerCase());
 
@@ -242,7 +223,7 @@ export async function generateRandomAbsurdCategory(): Promise<string> {
 }
 
 export function clearCategoryCache(category: string): void {
-  const cacheKey = category.toLowerCase().trim();
+  const cacheKey = sanitizeCacheKey(category);
   const storage = getCacheStorage();
   delete storage[cacheKey];
   saveCacheStorage(storage);

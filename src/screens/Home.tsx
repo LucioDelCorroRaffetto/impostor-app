@@ -93,7 +93,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onPlayClick }) => {
             onClick={() => setShowRules(false)}
           >
             <motion.div
-              className="card-glow-cyan max-w-md max-h-96 overflow-y-auto"
+              className="card-glow-cyan max-w-md max-h-[80vh] sm:max-h-96 overflow-y-auto"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: 'spring' }}

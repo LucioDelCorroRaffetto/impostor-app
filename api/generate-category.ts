@@ -1,3 +1,4 @@
+
 export default async function handler(
   req: { method?: string; body?: { category: string } },
   res: { status: (code: number) => { json: (data: unknown) => void } }
@@ -17,29 +18,71 @@ export default async function handler(
     return res.status(500).json({ error: 'API key not configured' });
   }
 
-  // Robust JSON extraction function
-  function extractJsonArray(text: string): string[] | null {
-    // Remove markdown code blocks
-    let cleaned = text.replace(/```(?:json)?\s*/g, '').replace(/```\s*/g, '');
-    // Remove any leading/trailing text before/after the array
-    const arrayMatch = cleaned.match(/\[.*\]/s);
-    if (arrayMatch) {
+  const PLACEHOLDER_RE = /^(word|item|category|cosa|palabra|elemento)\d*$/i;
+
+  function extractWords(text: string): string[] | null {
+    const clean = text.replace(/```(?:json)?\s*/g, '').replace(/```/g, '');
+
+    // 1. Direct JSON parse
+    try {
+      const p = JSON.parse(clean);
+      if (Array.isArray(p?.words)) return p.words;
+      if (Array.isArray(p)) return p;
+    } catch { /* fall through */ }
+
+    // 2. JSON object anywhere in response
+    const objMatch = clean.match(/\{[\s\S]*?\}/);
+    if (objMatch) {
       try {
-        const parsed = JSON.parse(arrayMatch[0]);
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      } catch (e) {
-        console.error('Failed to parse extracted array:', e);
-      }
+        const p = JSON.parse(objMatch[0]);
+        if (Array.isArray(p?.words)) return p.words;
+      } catch { /* fall through */ }
     }
+
+    // 3. Completion-style response — model only returned the tail of the array
+    const completionAttempt = '[' + clean.trim();
+    try {
+      const closed = completionAttempt.replace(/,?\s*$/, ']').replace(/"\s*$/, '"]');
+      const p = JSON.parse(closed);
+      if (Array.isArray(p) && p.length > 0) return p;
+    } catch { /* fall through */ }
+
+    // 4. JSON array anywhere in response
+    const arrMatch = clean.match(/\[[\s\S]*\]/s);
+    if (arrMatch) {
+      try {
+        const p = JSON.parse(arrMatch[0]);
+        if (Array.isArray(p)) return p;
+      } catch { /* fall through */ }
+    }
+
+    // 5. Plain text fallback — commas, newlines, bullets
+    const lines = clean
+      .split(/[\n,]+/)
+      .map(l => l.replace(/^[\s\-\*\d\.]+/, '').replace(/["']/g, '').trim().toLowerCase())
+      .filter(l => l.length >= 2 && l.length <= 60)
+      .filter(l => !PLACEHOLDER_RE.test(l));
+
+    if (lines.length >= 3) return lines;
+
     return null;
   }
 
-  async function generateWords(prompt: string, maxRetries: number = 1): Promise<string[]> {
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  // Ordered list of free models to try. If one is unavailable, the next is used.
+  const FREE_MODELS = [
+    'nvidia/nemotron-3-super-120b-a12b:free',
+    'google/gemma-4-31b-it:free',
+    'google/gemma-4-26b-a4b-it:free',
+    'minimax/minimax-m2.5:free',
+    'openrouter/free',
+  ];
+
+  async function callModel(prompt: string): Promise<string[]> {
+    let lastError: Error | null = null;
+
+    for (const model of FREE_MODELS) {
       try {
-        console.log(`Attempt ${attempt + 1}: Sending prompt to AI`);
+        console.log(`Trying model: ${model}`);
 
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
@@ -52,141 +95,125 @@ export default async function handler(
             'X-Title': 'Impostor App - AI Categories',
           },
           body: JSON.stringify({
-            model: 'openai/gpt-4o',
+            model,
             messages: [
               {
-                role: 'user',
-                content: prompt,
+                role: 'system',
+                content: 'You are a JSON generator. Output ONLY valid JSON. Never explain or add text outside the JSON object.',
               },
+              { role: 'user', content: prompt },
             ],
             temperature: 0.7,
-            max_tokens: 1000,
-            response_format: { type: 'json_object' },
+            max_tokens: 500,
           }),
         });
 
         if (!response.ok) {
-          const errorData = await response.json() as { error?: { message: string } };
-          console.error('OpenRouter API error:', errorData);
-          if (attempt === maxRetries) {
-            throw new Error(`API Error: ${errorData.error?.message || response.statusText}`);
+          const errorData = await response.json() as { error?: { message: string; code?: number } };
+          console.error(`Model ${model} error:`, errorData);
+          if (response.status === 404 || errorData.error?.code === 404) {
+            lastError = new Error(`API Error: ${errorData.error?.message || response.statusText}`);
+            continue;
           }
-          continue;
+          throw new Error(`API Error: ${errorData.error?.message || response.statusText}`);
         }
 
         const data = await response.json() as { choices: Array<{ message: { content: string } }> };
         const rawContent = data.choices?.[0]?.message?.content;
 
-        console.log('Raw AI response:', rawContent);
+        console.log(`Raw AI response from ${model}:`, rawContent);
 
         if (!rawContent) {
-          if (attempt === maxRetries) {
-            throw new Error('No response from OpenRouter API');
-          }
+          lastError = new Error('No response from OpenRouter API');
           continue;
         }
 
-        // Try direct JSON parse first
-        let parsedData: { words?: unknown };
-        try {
-          parsedData = JSON.parse(rawContent);
-        } catch {
-          // Extract JSON array
-          const extracted = extractJsonArray(rawContent);
-          if (extracted) {
-            parsedData = { words: extracted };
-          } else {
-            if (attempt === maxRetries) {
-              throw new Error('No valid JSON found in AI response');
-            }
-            continue;
-          }
-        }
+        const extracted = extractWords(rawContent);
 
-        const words = parsedData.words;
-
-        if (!Array.isArray(words)) {
-          if (attempt === maxRetries) {
-            throw new Error('AI response does not contain a words array');
-          }
+        if (!extracted || extracted.length === 0) {
+          lastError = new Error('Could not parse words from AI response');
           continue;
         }
 
-        // Validate and filter words
-        const validWords = words
-          .filter((word): word is string => typeof word === 'string' && word.trim().length > 0)
-          .map(word => word.trim())
-          .filter(word => /^[a-záéíóúüñ]+$/i.test(word))
-          .filter(word => word.length >= 3 && word.length <= 20)
-          .slice(0, 30); // Take first 30 after filtering
-
-        console.log(`Valid words after filtering (attempt ${attempt + 1}):`, validWords.length);
-
-        if (validWords.length > 0) {
-          return validWords;
-        } else if (attempt === maxRetries) {
-          // Even if we get 0 valid words, return an empty array to avoid breaking the UI.
-          console.warn(`Only ${validWords.length} valid words generated after ${maxRetries + 1} attempts`);
-          return [];
-        }
-        // Retry if no valid words
+        return extracted;
       } catch (error) {
-        if (attempt === maxRetries) {
-          throw error;
-        }
-        console.error(`Attempt ${attempt + 1} failed:`, error);
+        lastError = error instanceof Error ? error : new Error(String(error));
+        console.error(`Model ${model} failed:`, lastError.message);
+        continue;
       }
     }
-    throw new Error('Failed to generate words after retries');
+
+    throw lastError ?? new Error('All models failed to generate words');
+  }
+
+  // Validate game words — single Spanish nouns only
+  function filterGameWords(words: string[]): string[] {
+    return words
+      .filter((w): w is string => typeof w === 'string' && w.trim().length > 0)
+      .map(w => w.trim().toLowerCase())
+      .filter(w => /^[a-záéíóúüñ]+$/i.test(w))  // no hyphens, no spaces, no English
+      .filter(w => w.length >= 3 && w.length <= 30)
+      .filter(w => !PLACEHOLDER_RE.test(w))
+      .slice(0, 30);
+  }
+
+  // Validate category names — short phrases allowed
+  function filterCategoryNames(words: string[]): string[] {
+    return words
+      .filter((w): w is string => typeof w === 'string' && w.trim().length > 0)
+      .map(w => w.trim().toLowerCase())
+      .filter(w => w.length >= 5 && w.length <= 60)
+      .filter(w => !PLACEHOLDER_RE.test(w))
+      .filter(w => !/^\d+$/.test(w))
+      .slice(0, 15);
   }
 
   try {
-    const categoryLower = category.toLowerCase();
-    let prompt = '';
-
     console.log('Category input:', category);
 
-    if (category === 'absurd, funny, and unusual category names for a party game in Spanish') {
-      prompt = `Generate 10 absurd, funny, and unusual category names for a party game in Spanish.
+    const IS_CATEGORY_GEN = category === 'random category names for a party game in Spanish';
 
-Rules:
-- Only single category names
-- No explanations
-- No sentences
-- No numbering
-- No punctuation
+    let prompt = '';
 
-Return ONLY valid JSON:
-{
-"words": ["category1","category2","category3"]
-}`;
+    if (IS_CATEGORY_GEN) {
+      prompt = `Genera 12 nombres de categorías simples y conocidas para un juego de mesa en español. Cada categoría debe ser corta (2-4 palabras), fácil de entender y reconocida por cualquier persona.
+Ejemplos del estilo: "comida rápida", "animales salvajes", "deportes olímpicos", "países de Europa", "profesiones famosas", "frutas tropicales".
+No uses los ejemplos dados. Varía entre categorías de cultura, naturaleza, geografía, entretenimiento, deporte y cotidiano.
+Responde ÚNICAMENTE con JSON: {"words": ["categoria1", "categoria2", "categoria3"]}`;
     } else {
-      prompt = `Generate 60 Spanish words strongly related to the category "${category}".
+      prompt = `Eres un generador de palabras para el juego "El Impostor". Categoría: "${category}"
 
-Rules:
-- Only single Spanish words
-- No explanations
-- No sentences
-- No numbering
-- No punctuation
+Lista 40 palabras que pertenezcan ESTRICTAMENTE a esta categoría exacta. Si la categoría especifica una franquicia, marca o grupo específico (por ejemplo "Disney", "Marvel", "Harry Potter"), incluye SOLO elementos de ese grupo exacto.
 
-Return ONLY valid JSON:
-{
-"words": ["word1","word2","word3"]
-}`;
+Reglas:
+- UNA sola palabra por elemento (sin espacios, sin artículos, sin expresiones de varias palabras)
+- TODAS las palabras en español
+- Solo sustantivos concretos: personajes, objetos, lugares o personas
+- Permanece estrictamente dentro de los límites de la categoría especificada
+
+Responde ÚNICAMENTE con JSON: {"words": ["item1", "item2", "item3"]}`;
     }
 
     console.log('Generated prompt:', prompt);
 
-    const validWords = await generateWords(prompt);
+    const raw = await callModel(prompt);
+    const validWords = IS_CATEGORY_GEN ? filterCategoryNames(raw) : filterGameWords(raw);
 
-    console.log('Final words to return:', validWords);
+    console.log(`Valid ${IS_CATEGORY_GEN ? 'categories' : 'words'}:`, validWords.length);
+
+    if (validWords.length === 0) {
+      throw new Error('No valid results from AI response');
+    }
 
     return res.status(200).json({ words: validWords });
   } catch (error) {
     console.error('Error generating category:', error);
+    const isCreditsError =
+      error instanceof Error && error.message.toLowerCase().includes('credits');
     return res.status(500).json({
-      error: error instanceof Error ? error.message : 'Internal server error',
+      error: isCreditsError
+        ? 'El servicio de IA no está disponible en este momento. Intenta más tarde.'
+        : 'No se pudo generar la categoría. Intenta de nuevo.',
     });
   }
 }

@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
 import { ChevronLeft, Loader } from 'lucide-react';
-import React from 'react';
+import React, { useMemo } from 'react';
 import CategoryCard from '../components/CategoryCard';
 import { categories } from '../data/categories';
 import { generateCategoryWords, generateRandomAbsurdCategory } from '../services/aiCategoryService';
+import { vibrate } from '../utils/haptics';
 
 interface CategorySelectScreenProps {
   onCategorySelect: (categoryId: string, categoryData?: { name: string; words: string[] }) => void;
@@ -55,12 +56,6 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
         }
       }
     }, 300);
-  };
-
-  const vibrate = (pattern: number | number[]) => {
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      (navigator as any).vibrate(pattern);
-    }
   };
 
   const handleGenerateCategory = async () => {
@@ -162,7 +157,10 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
     }
   };
 
-  const allCategories = [...categories, ...Array.from(customCategories.values())];
+  const allCategories = useMemo(
+    () => [...categories, ...Array.from(customCategories.values())],
+    [customCategories]
+  );
 
   return (
     <div className="space-bg min-h-screen p-4">
@@ -269,7 +267,7 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
               type="text"
               value={customCategoryInput}
               onChange={(e) => setCustomCategoryInput(e.target.value)}
-              onKeyPress={(e) => {
+              onKeyDown={(e) => {
                 if (e.key === 'Enter' && !isLoading) {
                   handleGenerateCategory();
                 }
@@ -327,6 +325,10 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
                 Escribe una categoría clara y específica (ej: "Películas de terror" o "Instrumentos musicales") para obtener palabras útiles.
               </p>
             </div>
+
+            <p className="text-xs text-white/40 text-center">
+              Las categorías personalizadas solo duran esta sesión
+            </p>
           </motion.div>
         </motion.div>
       )}
@@ -339,7 +341,7 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
               <span />
               <span />
             </div>
-            <p className="text-sm text-white/80">Generando categoría...</p>
+            <p className="text-sm text-white/80">Generando... puede tardar ~10 seg</p>
           </div>
         </div>
       )}
