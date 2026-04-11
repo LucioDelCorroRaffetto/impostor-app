@@ -10,6 +10,30 @@ interface RoundEndScreenProps {
   onHome: () => void;
 }
 
+interface ConfettiPiece {
+  id: number;
+  x: number;
+  color: string;
+  size: number;
+  delay: number;
+  duration: number;
+  rotate: number;
+}
+
+const CONFETTI_COLORS = ['#ff006e', '#00d9ff', '#b900ff', '#39ff14', '#ffff00', '#ff6b35', '#00ffcc'];
+
+function generateConfetti(count: number): ConfettiPiece[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+    size: 6 + Math.random() * 8,
+    delay: Math.random() * 1.5,
+    duration: 2.5 + Math.random() * 2,
+    rotate: Math.random() * 360,
+  }));
+}
+
 const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
   categoryName,
   word,
@@ -20,6 +44,7 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
 }) => {
   const [showWord, setShowWord] = useState(false);
   const [confirmAction, setConfirmAction] = useState<'category' | 'home' | null>(null);
+  const [confetti] = useState(() => generateConfetti(40));
 
   const handleConfirm = () => {
     if (confirmAction === 'category') onChangeCategory();
@@ -28,7 +53,40 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
   };
 
   return (
-    <div className="space-bg min-h-screen flex items-center justify-center p-4">
+    <div className="space-bg min-h-screen flex items-center justify-center p-4 overflow-hidden">
+      {/* Confetti */}
+      <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
+        {confetti.map((piece) => (
+          <motion.div
+            key={piece.id}
+            style={{
+              position: 'absolute',
+              left: `${piece.x}%`,
+              top: '-20px',
+              width: piece.size,
+              height: piece.size,
+              backgroundColor: piece.color,
+              borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+              boxShadow: `0 0 6px ${piece.color}`,
+            }}
+            initial={{ y: -20, rotate: piece.rotate, opacity: 1 }}
+            animate={{
+              y: typeof window !== 'undefined' ? window.innerHeight + 40 : 900,
+              rotate: piece.rotate + 360 * (Math.random() > 0.5 ? 1 : -1) * 3,
+              opacity: [1, 1, 0.8, 0],
+              x: [0, (Math.random() - 0.5) * 100, (Math.random() - 0.5) * 80],
+            }}
+            transition={{
+              duration: piece.duration,
+              delay: piece.delay,
+              ease: 'easeIn',
+              repeat: Infinity,
+              repeatDelay: Math.random() * 2,
+            }}
+          />
+        ))}
+      </div>
+
       <motion.div
         className="w-full max-w-md space-y-6"
         initial={{ opacity: 0, scale: 0.9 }}

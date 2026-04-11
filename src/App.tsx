@@ -4,6 +4,7 @@ import HomeScreen from './screens/Home';
 import CategorySelectScreen from './screens/CategorySelect';
 import GameSetupScreen from './screens/GameSetup';
 import RevealRolesScreen from './screens/RevealRoles';
+import GameInProgressScreen from './screens/GameInProgress';
 import RoundEndScreen from './screens/RoundEnd';
 import { categories } from './data/categories';
 import { selectWord } from './utils/wordSelector';
@@ -15,6 +16,7 @@ type Screen =
   | 'category-select'
   | 'game-setup'
   | 'reveal-roles'
+  | 'game-in-progress'
   | 'round-end';
 
 interface GameState {
@@ -48,13 +50,13 @@ function App() {
 
   const handleCategorySelect = (categoryId: string, categoryData?: { name: string; words: string[] }) => {
     let category: typeof categories[0] | undefined;
-    
+
     if (categoryData) {
       category = { id: categoryId, name: categoryData.name, words: categoryData.words };
     } else {
       category = categories.find(c => c.id === categoryId);
     }
-    
+
     if (category) {
       setGameState(prev => ({
         ...prev,
@@ -83,7 +85,11 @@ function App() {
   };
 
   const handleRevealComplete = (starterPlayerNumber: number) => {
-    setGameState(prev => ({ ...prev, screen: 'round-end', starterPlayerNumber }));
+    setGameState(prev => ({ ...prev, screen: 'game-in-progress', starterPlayerNumber }));
+  };
+
+  const handleEndRound = () => {
+    setGameState(prev => ({ ...prev, screen: 'round-end' }));
   };
 
   const handleNewRound = () => {
@@ -187,6 +193,24 @@ function App() {
             word={gameState.word}
             onComplete={handleRevealComplete}
             onBack={handleBackToReveal}
+          />
+        </motion.div>
+      )}
+
+      {gameState.screen === 'game-in-progress' && (
+        <motion.div
+          key="game-in-progress"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.3 }}
+        >
+          <GameInProgressScreen
+            starterPlayerNumber={gameState.starterPlayerNumber}
+            categoryName={gameState.categoryName}
+            playerCount={gameState.playerCount}
+            impostorCount={gameState.impostorCount}
+            onEndRound={handleEndRound}
           />
         </motion.div>
       )}

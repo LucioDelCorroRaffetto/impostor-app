@@ -1,5 +1,12 @@
 import { motion } from 'framer-motion';
 import React from 'react';
+import AmongUsCharacter from './AmongUsCharacter';
+
+const PLAYER_COLORS = [
+  '#c51111', '#132ed2', '#117f2d', '#ee54bb',
+  '#f07d0c', '#f5f557', '#6b2fbb', '#38fedc',
+  '#71491e', '#50ef39', '#e8d1c4', '#3f484e',
+];
 
 interface PrivacyScreenProps {
   playerNumber: number;
@@ -15,15 +22,27 @@ const PrivacyScreen: React.FC<PrivacyScreenProps> = ({ playerNumber, onReady }) 
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
+      {/* Among Us character for this player */}
+      <motion.div
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <AmongUsCharacter
+          color={PLAYER_COLORS[(playerNumber - 1) % PLAYER_COLORS.length]}
+          size={100}
+          design="neon"
+        />
+      </motion.div>
+
       {/* Instruction */}
       <motion.div
-        className="text-center space-y-4"
+        className="text-center space-y-3"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <p className="text-lg sm:text-xl md:text-2xl text-white/80 font-display">
-          Pasá el teléfono al siguiente jugador
+        <p className="text-base sm:text-lg md:text-xl text-white/70 font-display">
+          Pasá el teléfono al
         </p>
         <motion.div
           animate={{

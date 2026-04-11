@@ -1,6 +1,29 @@
 import { motion } from 'framer-motion';
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Zap } from 'lucide-react';
+
+interface FloatingOrb {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+  color: string;
+  duration: number;
+  delay: number;
+}
+
+function generateOrbs(count: number): FloatingOrb[] {
+  const colors = ['rgba(255,0,110,0.15)', 'rgba(0,217,255,0.12)', 'rgba(185,0,255,0.10)'];
+  return Array.from({ length: count }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    size: 80 + Math.random() * 120,
+    color: colors[i % colors.length],
+    duration: 6 + Math.random() * 8,
+    delay: Math.random() * 4,
+  }));
+}
 
 interface HomeScreenProps {
   onPlayClick: () => void;
@@ -8,9 +31,36 @@ interface HomeScreenProps {
 
 const HomeScreen: React.FC<HomeScreenProps> = ({ onPlayClick }) => {
   const [showRules, setShowRules] = useState(false);
+  const orbs = useMemo(() => generateOrbs(5), []);
 
   return (
-    <div className="space-bg min-h-screen flex items-center justify-center p-4 relative">
+    <div className="space-bg min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Floating ambient orbs */}
+      {orbs.map((orb) => (
+        <motion.div
+          key={orb.id}
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            left: `${orb.x}%`,
+            top: `${orb.y}%`,
+            width: orb.size,
+            height: orb.size,
+            background: `radial-gradient(circle, ${orb.color} 0%, transparent 70%)`,
+            filter: 'blur(20px)',
+          }}
+          animate={{
+            x: [0, 30, -20, 0],
+            y: [0, -25, 15, 0],
+            scale: [1, 1.2, 0.9, 1],
+          }}
+          transition={{
+            duration: orb.duration,
+            delay: orb.delay,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
+      ))}
       <motion.div
         className="w-full max-w-md"
         initial={{ opacity: 0, y: 20 }}

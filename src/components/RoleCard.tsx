@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import React, { useEffect } from 'react';
 import { vibrate } from '../utils/haptics';
+import AmongUsCharacter from './AmongUsCharacter';
 
 interface RoleCardProps {
   word?: string;
@@ -80,7 +81,7 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.5, duration: 0.4 }}
-            className="text-center space-y-4 sm:space-y-6"
+            className="text-center space-y-3 sm:space-y-4"
           >
             <motion.div
               animate={{
@@ -91,7 +92,7 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
                 ],
               }}
               transition={{ duration: 1.2, repeat: Infinity }}
-              className="text-3xl sm:text-4xl md:text-5xl font-display font-black text-center text-red-100"
+              className="text-2xl sm:text-3xl md:text-4xl font-display font-black text-center text-red-100"
             >
               ERES EL
             </motion.div>
@@ -107,21 +108,18 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
                 y: [0, -5, 0],
               }}
               transition={{ duration: 1, repeat: Infinity }}
-              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-black text-center text-red-100 leading-tight"
+              className="text-3xl sm:text-4xl md:text-5xl font-display font-black text-center text-red-100 leading-tight"
             >
               IMPOSTOR
             </motion.div>
 
-            {/* Warning emoji */}
+            {/* Among Us impostor character */}
             <motion.div
-              animate={{
-                rotate: [-3, 3, -3],
-                scale: [1, 1.1, 1],
-              }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className="text-4xl sm:text-5xl md:text-6xl text-center"
+              className="flex justify-center"
+              animate={{ y: [0, -8, 0], rotate: [-2, 2, -2] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
             >
-              🚨
+              <AmongUsCharacter color="#c51111" size={90} variant="impostor" design="neon" />
             </motion.div>
           </motion.div>
         </motion.div>
@@ -152,20 +150,29 @@ const RoleCard: React.FC<RoleCardProps> = ({ word, isImpostor, isRevealed, onTap
         }}
         transition={{ duration: 2, repeat: Infinity }}
       >
-        <p className="text-base sm:text-lg text-neon-pink text-center font-bold mb-4 sm:mb-6">
-          Tu palabra es:
+        {/* Crewmate character */}
+        <motion.div
+          className="flex justify-center mb-2"
+          animate={{ y: [0, -6, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <AmongUsCharacter color="#132ed2" size={80} variant="crewmate" design="neon" />
+        </motion.div>
+
+        <p className="text-sm sm:text-base text-neon-pink text-center font-bold mb-2 sm:mb-3">
+          Eres tripulante. Tu palabra es:
         </p>
         <motion.p
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity }}
-          className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-center text-neon-cyan uppercase break-words mb-4 sm:mb-6"
+          className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-center text-neon-cyan uppercase break-words mb-3 sm:mb-4"
         >
           {word}
         </motion.p>
         <motion.div
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 1.5, repeat: Infinity }}
-          className="text-3xl sm:text-4xl text-center"
+          className="text-2xl sm:text-3xl text-center"
         >
           ✨
         </motion.div>

@@ -51,6 +51,65 @@ body {
   animation: twinkle 10s ease-in-out infinite;
 }
 
+/* Shooting stars */
+.space-bg::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.8) 50%, transparent 60%),
+    linear-gradient(108deg, transparent 55%, rgba(0, 217, 255, 0.6) 65%, transparent 75%),
+    linear-gradient(102deg, transparent 25%, rgba(255, 255, 255, 0.5) 30%, transparent 40%);
+  background-size: 300px 2px, 200px 1.5px, 180px 1px;
+  background-position: -300px 15%, -200px 55%, -180px 80%;
+  background-repeat: no-repeat;
+  animation: shooting-stars 12s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes shooting-stars {
+  0% {
+    background-position: -300px 15%, -200px 55%, -180px 80%;
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.7;
+  }
+  33% {
+    background-position: calc(100% + 300px) 15%, -200px 55%, -180px 80%;
+    opacity: 0.7;
+  }
+  34% {
+    background-position: calc(100% + 300px) 15%, -200px 55%, -180px 80%;
+    opacity: 0;
+  }
+  50% {
+    background-position: calc(100% + 300px) 15%, calc(100% + 200px) 55%, -180px 80%;
+    opacity: 0.5;
+  }
+  66% {
+    background-position: calc(100% + 300px) 15%, calc(100% + 200px) 55%, -180px 80%;
+    opacity: 0;
+  }
+  80% {
+    background-position: calc(100% + 300px) 15%, calc(100% + 200px) 55%, calc(100% + 180px) 80%;
+    opacity: 0.6;
+  }
+  95% {
+    background-position: calc(100% + 300px) 15%, calc(100% + 200px) 55%, calc(100% + 180px) 80%;
+    opacity: 0;
+  }
+  100% {
+    background-position: -300px 15%, -200px 55%, -180px 80%;
+    opacity: 0;
+  }
+}
+
 /* Neon button base styles */
 .btn-neon {
   @apply px-8 py-4 rounded-full font-bold text-lg font-display transition-all duration-300 transform hover:scale-105 active:scale-95;
