@@ -34,10 +34,10 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   };
 
   return (
-    <div className="space-bg min-h-screen p-4 pb-24 sm:pb-32 flex flex-col">
+    <div className="space-bg screen flex flex-col">
       {/* Header */}
       <motion.div
-        className="flex items-center gap-2 sm:gap-4 mb-6 sm:mb-8 pt-2 sm:pt-4"
+        className="relative flex items-center gap-4 mb-6 w-full max-w-md mx-auto"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
@@ -45,13 +45,13 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         <button
           onClick={onBack}
           aria-label="Volver a categorías"
-          className="btn-neon btn-neon-purple p-2 sm:p-3 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0"
+          className="btn-icon"
         >
-          <ChevronLeft size={22} color="#ffffff" strokeWidth={2.6} className="shrink-0" />
+          <ChevronLeft size={24} strokeWidth={2.6} />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-xs sm:text-sm text-white/50 truncate">Categoría:</p>
-          <h1 className="title-glow text-base sm:text-lg md:text-xl break-words leading-snug line-clamp-3 max-w-xs">{categoryName}</h1>
+          <p className="text-sm text-[#c5cbe6]">Categoría</p>
+          <h1 className="font-display font-bold text-2xl break-words leading-tight line-clamp-2">{categoryName}</h1>
         </div>
       </motion.div>
 
@@ -73,30 +73,11 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         />
       </motion.div>
 
-      {/* Start Button */}
-      <motion.div
-        className="fixed bottom-4 left-4 right-4 max-w-md mx-auto sm:relative sm:mt-auto"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <motion.button
-          onClick={handleStartGame}
-          className="btn-neon btn-neon-green w-full text-base sm:text-lg md:text-xl py-4 sm:py-5 md:py-6"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          animate={{
-            boxShadow: [
-              '0 0 20px rgba(57, 255, 20, 0.5)',
-              '0 0 40px rgba(57, 255, 20, 0.8)',
-              '0 0 20px rgba(57, 255, 20, 0.5)',
-            ],
-          }}
-          transition={{ duration: 2, repeat: Infinity }}
-        >
-          🚀 Comenzar Ronda
-        </motion.button>
-      </motion.div>
+      <div className="sticky bottom-5 z-10 mt-auto w-full max-w-md mx-auto">
+        <button onClick={handleStartGame} className="btn-neon btn-neon-pink w-full text-xl">
+          Comenzar ronda
+        </button>
+      </div>
     </div>
   );
 };

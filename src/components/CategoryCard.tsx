@@ -1,70 +1,54 @@
 import { motion } from 'framer-motion';
+import {
+  Briefcase, Clapperboard, CupSoda, Dices, Gamepad2, Globe, House, Laptop, Music, PawPrint,
+  PencilLine, Sparkles, Trophy, Tv, Utensils, Volleyball, type LucideIcon,
+} from 'lucide-react';
 import React from 'react';
 
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  futbol: Volleyball,
+  cine: Clapperboard,
+  paises: Globe,
+  cultura_argentina: CupSoda,
+  animales: PawPrint,
+  comida: Utensils,
+  tecnologia: Laptop,
+  profesiones: Briefcase,
+  objetos_cotidianos: House,
+  series_tv: Tv,
+  videojuegos: Gamepad2,
+  musica: Music,
+  deportes: Trophy,
+  personalizada: PencilLine,
+  absurda: Dices,
+};
+
 interface CategoryCardProps {
+  id: string;
   name: string;
-  emoji: string;
   isSelected: boolean;
+  /** Made by the AI rather than taken from a fixed word list */
+  isAi?: boolean;
   onClick: () => void;
 }
 
-const CategoryCard: React.FC<CategoryCardProps> = ({
-  name,
-  emoji,
-  isSelected,
-  onClick,
-}) => {
-  const categoryEmojis: { [key: string]: string } = {
-    'Fútbol': '⚽',
-    'Cine': '🎬',
-    'Países': '🌍',
-    'Cultura Argentina': '🇦🇷',
-    'Animales': '🐾',
-    'Comida': '🍽️',
-    'Tecnología': '💻',
-    'Profesiones': '👨‍💼',
-    'Objetos Cotidianos': '🏠',
-    'Series y TV': '📺',
-    'Videojuegos': '🎮',
-    'Música': '🎵',
-    'Deportes': '🏆',
-  };
+const CategoryCard: React.FC<CategoryCardProps> = ({ id, name, isSelected, isAi, onClick }) => {
+  const Icon = CATEGORY_ICONS[id] ?? Sparkles;
+  const iconColor = isSelected ? 'text-neon-cyan' : isAi ? 'text-[#ff5c9f]' : 'text-[#c9b6ff]';
 
   return (
     <motion.button
       onClick={onClick}
-      className={`rounded-2xl p-3 sm:p-4 md:p-6 transition-all duration-300 relative overflow-hidden w-full min-h-[120px] flex flex-col justify-center ${
-        isSelected
-          ? 'card-glow-cyan border-2 border-neon-cyan'
-          : 'card-glow border-2 border-neon-pink hover:border-neon-cyan'
+      aria-pressed={isSelected}
+      className={`tile w-full min-h-[112px] sm:min-h-[128px] p-3.5 sm:p-4 flex flex-col justify-between gap-3 text-left ${
+        isSelected ? 'tile-selected' : ''
       }`}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0, scale: isSelected ? [1, 1.03, 1] : 1 }}
-      transition={{ duration: 0.3 }}
+      whileTap={{ scale: 0.96 }}
     >
-      <div className="flex flex-col items-center gap-1 sm:gap-2">
-        <span className="text-2xl sm:text-3xl md:text-4xl">{categoryEmojis[name] || emoji}</span>
-        <h3 className="font-display font-bold text-xs sm:text-sm md:text-base lg:text-lg uppercase tracking-wider text-center break-words">
-          {name}
-        </h3>
-      </div>
-
-      {isSelected && (
-        <motion.div
-          className="absolute inset-0 border-2 border-neon-cyan rounded-2xl"
-          animate={{
-            boxShadow: [
-              'inset 0 0 20px rgba(0, 217, 255, 0.3)',
-              'inset 0 0 40px rgba(0, 217, 255, 0.6)',
-              'inset 0 0 20px rgba(0, 217, 255, 0.3)',
-            ],
-          }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          style={{ pointerEvents: 'none' }}
-        />
-      )}
+      <Icon size={28} className={`shrink-0 ${iconColor}`} aria-hidden="true" />
+      <span className="font-display font-semibold text-[15px] sm:text-base leading-tight break-words w-full">
+        {name}
+      </span>
     </motion.button>
   );
 };

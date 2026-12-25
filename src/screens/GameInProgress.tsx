@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import React, { useState, useEffect, useRef } from 'react';
+import AmongUsCharacter from '../components/AmongUsCharacter';
 import { vibrate } from '../utils/haptics';
+import { playerColor } from '../utils/playerColors';
 
 interface GameInProgressProps {
   starterPlayerNumber: number;
@@ -78,10 +80,10 @@ const GameInProgressScreen: React.FC<GameInProgressProps> = ({
   const strokeColor = isDanger ? '#ef4444' : isWarning ? '#ffff00' : '#00d9ff';
 
   return (
-    <div className="space-bg min-h-screen flex flex-col items-center justify-center p-4 gap-6 sm:gap-8">
+    <div className="space-bg screen flex flex-col items-center">
       {/* Category */}
       <motion.p
-        className="text-xs sm:text-sm text-white/40 tracking-widest uppercase font-display text-center"
+        className="relative text-sm text-[#c5cbe6] text-center pt-2"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
@@ -92,26 +94,23 @@ const GameInProgressScreen: React.FC<GameInProgressProps> = ({
 
       {/* Starter player */}
       <motion.div
-        className="card-glow text-center py-4 sm:py-6 px-6 sm:px-10 w-full max-w-sm"
+        className="relative flex items-center justify-center gap-4 mt-6"
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.2, type: 'spring', stiffness: 120 }}
       >
-        <p className="text-xs text-neon-pink/60 mb-1 tracking-widest font-display uppercase">
-          🎯 Empieza hablando
-        </p>
-        <motion.p
-          className="text-3xl sm:text-4xl font-display font-black text-transparent bg-gradient-to-r from-neon-pink to-neon-purple bg-clip-text"
-          animate={{ scale: [1, 1.04, 1] }}
-          transition={{ duration: 2.5, repeat: Infinity }}
-        >
-          JUGADOR {starterPlayerNumber}
-        </motion.p>
+        <AmongUsCharacter color={playerColor(starterPlayerNumber)} size={64} design="neon" />
+        <div>
+          <p className="text-[#c5cbe6]">Empieza hablando</p>
+          <p className="text-3xl sm:text-4xl font-display font-black leading-tight">
+            Jugador {starterPlayerNumber}
+          </p>
+        </div>
       </motion.div>
 
       {/* Circular Timer */}
       <motion.div
-        className="relative flex items-center justify-center"
+        className="relative flex items-center justify-center my-auto"
         initial={{ opacity: 0, scale: 0.5 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.3, type: 'spring', stiffness: 100 }}
@@ -194,58 +193,21 @@ const GameInProgressScreen: React.FC<GameInProgressProps> = ({
       </motion.div>
 
       {/* Controls */}
-      <motion.div
-        className="flex gap-3 w-full max-w-sm"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-      >
-        {/* Pause/Resume */}
-        <motion.button
-          onClick={() => setIsRunning((r) => !r)}
-          className="btn-neon btn-neon-purple flex-1 py-4 text-sm sm:text-base"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          {isRunning ? '⏸ Pausar' : '▶ Reanudar'}
-        </motion.button>
-
-        {/* End round */}
-        <motion.button
-          onClick={() => setShowConfirm(true)}
-          className="btn-neon btn-neon-green flex-1 py-4 text-sm sm:text-base"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          animate={
-            isExpired
-              ? {
-                  boxShadow: [
-                    '0 0 20px rgba(57, 255, 20, 0.5)',
-                    '0 0 50px rgba(57, 255, 20, 1)',
-                    '0 0 20px rgba(57, 255, 20, 0.5)',
-                  ],
-                }
-              : {}
-          }
-          transition={{ duration: 0.8, repeat: Infinity }}
-        >
-          🏁 Terminar Ronda
-        </motion.button>
-      </motion.div>
-
-      {/* Expired message */}
-      <AnimatePresence>
+      <div className="relative w-full max-w-md flex flex-col gap-3">
         {isExpired && (
-          <motion.p
-            className="text-center text-white/60 text-sm"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-          >
-            ¡El tiempo terminó! Presiona "Votar" para continuar.
-          </motion.p>
+          <p role="status" className="text-center text-[#c5cbe6]">
+            Se acabó el tiempo. Voten y terminen la ronda.
+          </p>
         )}
-      </AnimatePresence>
+        <button onClick={() => setShowConfirm(true)} className="btn-neon btn-neon-pink w-full">
+          Terminar ronda
+        </button>
+        {!isExpired && (
+          <button onClick={() => setIsRunning((r) => !r)} className="btn-neon btn-ghost w-full">
+            {isRunning ? 'Pausar' : 'Reanudar'}
+          </button>
+        )}
+      </div>
 
       {/* Confirm Modal */}
       <AnimatePresence>
@@ -258,33 +220,22 @@ const GameInProgressScreen: React.FC<GameInProgressProps> = ({
             onClick={() => setShowConfirm(false)}
           >
             <motion.div
-              className="card-glow-cyan max-w-sm w-full rounded-2xl"
+              className="modal-card"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: 'spring' }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="py-8 px-6 space-y-4 text-center">
-                <p className="text-3xl">🗳️</p>
-                <p className="text-lg font-bold text-white">¿Terminar la ronda?</p>
-                <p className="text-sm text-white/60">Se pasará a la pantalla de fin de ronda.</p>
-                <div className="flex flex-col gap-2 pt-2">
-                  <motion.button
-                    onClick={onEndRound}
-                    className="btn-neon btn-neon-green py-3 text-sm w-full"
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    Sí, terminar
-                  </motion.button>
-                  <motion.button
-                    onClick={() => setShowConfirm(false)}
-                    className="btn-neon btn-neon-purple py-3 text-sm w-full"
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    Seguir discutiendo
-                  </motion.button>
-                </div>
+              <h2 className="text-2xl font-display font-bold">¿Terminar la ronda?</h2>
+              <p className="text-[#c5cbe6] mt-2 mb-6">Asegurate de que ya hayan votado.</p>
+              <div className="flex flex-col gap-3">
+                <button onClick={onEndRound} className="btn-neon btn-neon-pink w-full">
+                  Sí, terminar
+                </button>
+                <button onClick={() => setShowConfirm(false)} className="btn-neon btn-ghost w-full">
+                  Seguir discutiendo
+                </button>
               </div>
             </motion.div>
           </motion.div>

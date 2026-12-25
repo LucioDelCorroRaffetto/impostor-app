@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import React, { useState } from 'react';
+import AmongUsCharacter from '../components/AmongUsCharacter';
+import { wordFontSize } from '../utils/wordFontSize';
 
 interface RoundEndScreenProps {
   categoryName: string;
@@ -53,7 +55,7 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
   };
 
   return (
-    <div className="space-bg min-h-screen flex items-center justify-center p-4 overflow-hidden">
+    <div className="space-bg screen flex justify-center overflow-hidden">
       {/* Confetti */}
       <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
         {confetti.map((piece) => (
@@ -88,96 +90,42 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
       </div>
 
       <motion.div
-        className="w-full max-w-md space-y-6"
+        className="w-full max-w-md flex flex-col"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.4 }}
       >
-        {/* Celebration */}
-        <motion.div
-          className="text-center"
-          animate={{
-            y: [0, -10, 0],
-            scale: [1, 1.05, 1],
-          }}
-          transition={{ duration: 2, repeat: Infinity }}
-        >
-          <p className="text-5xl sm:text-6xl md:text-7xl mb-3 sm:mb-4">🎉</p>
-          <h1 className="title-glow text-2xl sm:text-3xl md:text-4xl mb-2">¡Ronda Completa!</h1>
-          <p className="text-sm sm:text-base md:text-lg text-white/70">Todos los roles fueron asignados</p>
-        </motion.div>
+        <div className="flex-1 flex flex-col items-center justify-center text-center py-6">
+          <AmongUsCharacter color="#ff3b3b" size={130} variant="impostor" design="neon" />
+          <h1 className="font-display font-black text-4xl sm:text-5xl leading-tight mt-4">
+            ¿Quién mentía?
+          </h1>
+          <p className="text-[#c5cbe6] mt-2">Voten antes de revelar</p>
+        </div>
 
-        {/* Word reveal - HIDDEN until requested */}
-        <motion.div
-          className="card-glow-cyan text-center py-6 sm:py-8 px-4"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <p className="text-xs sm:text-sm text-neon-cyan mb-4">¿Ya votaron? Descubran quién mentía</p>
-          <motion.button
-            onClick={() => setShowWord(true)}
-            className="btn-neon btn-neon-yellow w-full py-3 sm:py-4 text-sm sm:text-base"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            👀 Revelar impostor y palabra
-          </motion.button>
-        </motion.div>
-
-        {/* Buttons */}
-        <motion.div
-          className="space-y-2 sm:space-y-3 pt-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, staggerChildren: 0.1 }}
-        >
-          {/* New round */}
-          <motion.button
-            onClick={onNewRound}
-            className="btn-neon btn-neon-green w-full py-3 sm:py-4 text-sm sm:text-base"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            🔄 Nueva Ronda
-          </motion.button>
-
-          {/* Change category */}
-          <motion.button
-            onClick={() => setConfirmAction('category')}
-            className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            📁 Cambiar Categoría
-          </motion.button>
-
-          {/* Home */}
-          <motion.button
-            onClick={() => setConfirmAction('home')}
-            className="btn-neon btn-neon-purple w-full py-3 sm:py-4 text-sm sm:text-base"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            🏠 Salir al Inicio
-          </motion.button>
-        </motion.div>
-
-        {/* Footer */}
-        <motion.div
-          className="text-center pt-4 text-white/50 text-xs"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-        >
-          <p>Game by @LucioDelCorroRaffetto</p>
-        </motion.div>
+        <div className="flex flex-col gap-3">
+          <button onClick={() => setShowWord(true)} className="btn-neon btn-neon-pink w-full">
+            Revelar impostor y palabra
+          </button>
+          <button onClick={onNewRound} className="btn-neon btn-ghost w-full">
+            Nueva ronda
+          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setConfirmAction('category')}
+              className="flex-1 min-h-[48px] font-display font-semibold text-[#c5cbe6] hover:text-white"
+            >
+              Cambiar categoría
+            </button>
+            <button
+              onClick={() => setConfirmAction('home')}
+              className="flex-1 min-h-[48px] font-display font-semibold text-[#c5cbe6] hover:text-white"
+            >
+              Salir al inicio
+            </button>
+          </div>
+          <p className="text-center text-xs text-[#9aa3c7]">Game by @LucioDelCorroRaffetto</p>
+        </div>
       </motion.div>
 
       {/* Word Reveal Modal */}
@@ -190,50 +138,35 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
           onClick={() => setShowWord(false)}
         >
           <motion.div
-            className="card-glow-cyan max-w-md w-full"
+            className="modal-card text-center"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-center py-8 px-6">
-              <motion.div
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-                className="mb-4"
-              >
-                <p className="text-4xl sm:text-5xl mb-4">🔤</p>
-              </motion.div>
-
-              <p className="text-xs sm:text-sm text-red-300 mb-2">
-                {impostorNumbers.length === 1 ? 'EL IMPOSTOR ERA:' : 'LOS IMPOSTORES ERAN:'}
-              </p>
-              <p className="text-2xl sm:text-3xl font-display font-black text-red-400 break-words mb-6">
-                {impostorNumbers.length === 1
-                  ? `Jugador ${impostorNumbers[0]}`
-                  : `Jugadores ${impostorNumbers.slice(0, -1).join(', ')} y ${impostorNumbers[impostorNumbers.length - 1]}`}
-              </p>
-
-              <p className="text-xs sm:text-sm text-neon-cyan mb-3">LA PALABRA ERA:</p>
-              <motion.p
-                className="text-4xl sm:text-5xl md:text-6xl font-display font-black text-transparent bg-gradient-to-r from-neon-yellow via-neon-pink to-neon-cyan bg-clip-text uppercase break-words mb-4"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                {word}
-              </motion.p>
-              <p className="text-xs text-neon-cyan/70 font-semibold mb-6">{categoryName}</p>
-
-              <motion.button
-                onClick={() => setShowWord(false)}
-                className="btn-neon btn-neon-cyan w-full py-3 sm:py-4 text-sm sm:text-base"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                Volver
-              </motion.button>
-            </div>
+            <AmongUsCharacter color="#ff3b3b" size={90} variant="impostor" design="neon" />
+            <p className="text-[#ffd0d0] mt-4">
+              {impostorNumbers.length === 1 ? 'El impostor era' : 'Los impostores eran'}
+            </p>
+            <p className="text-3xl font-display font-black text-[#ff6b6b] break-words">
+              {impostorNumbers.length === 1
+                ? `Jugador ${impostorNumbers[0]}`
+                : `Jugadores ${impostorNumbers.slice(0, -1).join(', ')} y ${impostorNumbers[impostorNumbers.length - 1]}`}
+            </p>
+            <p className="text-[#c5cbe6] mt-6">La palabra era</p>
+            <p
+              className="font-display font-black text-neon-cyan uppercase break-words leading-tight"
+              style={{ fontSize: wordFontSize(word) }}
+            >
+              {word}
+            </p>
+            <p className="text-sm text-[#c5cbe6] mt-1 mb-6">{categoryName}</p>
+            <button onClick={onNewRound} className="btn-neon btn-neon-pink w-full mb-3">
+              Jugar otra ronda
+            </button>
+            <button onClick={() => setShowWord(false)} className="btn-neon btn-ghost w-full">
+              Volver
+            </button>
           </motion.div>
         </motion.div>
       )}
@@ -248,38 +181,23 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
           onClick={() => setConfirmAction(null)}
         >
           <motion.div
-            className="card-glow max-w-sm w-full border-2 border-neon-purple/60 rounded-2xl"
+            className="modal-card text-center"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="py-8 px-6 space-y-4">
-              <p className="text-2xl sm:text-3xl text-center">⚠️</p>
-              <p className="text-base sm:text-lg font-bold text-white text-center">
-                {confirmAction === 'category' ? '¿Cambiar categoría?' : '¿Salir al inicio?'}
-              </p>
-              <p className="text-xs sm:text-sm text-white/60 text-center">
-                Se perderá la configuración actual de la ronda.
-              </p>
-              <div className="flex flex-col gap-2 pt-2">
-                <motion.button
-                  onClick={handleConfirm}
-                  className="btn-neon btn-neon-pink py-3 text-sm"
-                  style={{ display: 'block', width: '100%' }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  Confirmar
-                </motion.button>
-                <motion.button
-                  onClick={() => setConfirmAction(null)}
-                  className="btn-neon btn-neon-purple py-3 text-sm"
-                  style={{ display: 'block', width: '100%' }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  Cancelar
-                </motion.button>
-              </div>
+            <h2 className="text-2xl font-display font-bold">
+              {confirmAction === 'category' ? '¿Cambiar categoría?' : '¿Salir al inicio?'}
+            </h2>
+            <p className="text-[#c5cbe6] mt-2 mb-6">Se perderá la configuración de esta ronda.</p>
+            <div className="flex flex-col gap-3">
+              <button onClick={handleConfirm} className="btn-neon btn-neon-pink w-full">
+                Confirmar
+              </button>
+              <button onClick={() => setConfirmAction(null)} className="btn-neon btn-ghost w-full">
+                Cancelar
+              </button>
             </div>
           </motion.div>
         </motion.div>

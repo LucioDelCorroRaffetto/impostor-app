@@ -193,22 +193,22 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
   );
 
   return (
-    <div className="space-bg min-h-screen p-4">
+    <div className="space-bg screen">
       {/* Header */}
       <motion.div
-        className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-8 pt-2 sm:pt-4"
+        className="relative flex items-center gap-4 mb-6 max-w-5xl mx-auto"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
       >
         <button
           onClick={handleBack}
-          className="btn-neon btn-neon-purple p-2 sm:p-3 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12"
+          className="btn-icon"
           aria-label="Volver"
         >
-          <ChevronLeft size={22} color="#ffffff" strokeWidth={2.6} className="shrink-0" />
+          <ChevronLeft size={24} strokeWidth={2.6} />
         </button>
-        <h1 className="title-glow text-xl sm:text-2xl md:text-3xl">Categorías</h1>
+        <h1 className="font-display font-bold text-2xl sm:text-3xl leading-tight">Elegí una categoría</h1>
       </motion.div>
 
       {/* Categories Grid */}
@@ -228,8 +228,9 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
               transition={{ delay: isNewCategory ? 0 : index * 0.05, duration: 0.3 }}
             >
               <CategoryCard
+                id={category.id}
                 name={category.name}
-                emoji={'🎮'}
+                isAi={isNewCategory}
                 isSelected={selectedCategory === category.id}
                 onClick={() => {
                   const custom = customCategories.get(category.id);
@@ -251,8 +252,9 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
           transition={{ delay: allCategories.length * 0.05 }}
         >
           <CategoryCard
-            name="✨ Personalizada"
-            emoji="✨"
+            id="personalizada"
+            name="Personalizada"
+            isAi
             isSelected={showCustomInput}
             onClick={() => {
               cancelPending();
@@ -270,8 +272,9 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
           transition={{ delay: (allCategories.length + 1) * 0.05 }}
         >
           <CategoryCard
-            name="🎲 Absurda"
-            emoji="🎲"
+            id="absurda"
+            name="Absurda"
+            isAi
             isSelected={false}
             onClick={handleGenerateRandomCategory}
           />
@@ -281,18 +284,18 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
       {/* Custom Category Input Modal */}
       {showCustomInput && (
         <motion.div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+          className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="card-glow border-2 border-neon-pink rounded-2xl p-6 max-w-md w-full space-y-4"
+            className="modal-card space-y-4"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
           >
-            <h2 className="title-glow text-xl md:text-2xl text-center">Nueva Categoría</h2>
+            <h2 className="font-display font-bold text-2xl">Nueva categoría</h2>
 
             <input
               type="text"
@@ -307,7 +310,8 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
                 }
               }}
               placeholder="Ej: Películas de terror"
-              className="w-full px-4 py-3 rounded-lg bg-black bg-opacity-50 border-2 border-neon-cyan text-white placeholder-gray-400 focus:outline-none focus:border-neon-pink text-sm sm:text-base"
+              aria-label="Nombre de la categoría"
+              className="w-full px-4 py-3 rounded-xl bg-space-darker border-2 border-white/20 text-white placeholder-[#9aa3c7] focus:outline-none focus:border-neon-cyan text-base"
               autoFocus
               disabled={isLoading}
             />
@@ -322,17 +326,17 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
               </motion.div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col-reverse sm:flex-row gap-3">
               <button
                 onClick={closeCustomInput}
-                className="flex-1 btn-neon btn-neon-purple px-4 py-2 text-sm font-bold"
+                className="sm:flex-1 btn-neon btn-ghost"
               >
                 Cancelar
               </button>
               <button
                 onClick={handleGenerateCategory}
                 disabled={isLoading || !customCategoryInput.trim()}
-                className="flex-1 btn-neon btn-neon-cyan px-4 py-2 text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                className="sm:flex-1 btn-neon btn-neon-pink flex items-center justify-center gap-2"
               >
                 {isLoading ? (
                   <>
@@ -345,15 +349,12 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
               </button>
             </div>
 
-            <div className="bg-neon-cyan/10 rounded-lg p-4 border border-neon-cyan/30">
-              <p className="text-xs font-semibold text-neon-cyan">💡 Tip rápido</p>
-              <p className="text-xs text-gray-300 mt-1">
-                Escribe una categoría clara y específica (ej: "Películas de terror" o "Instrumentos musicales") para obtener palabras útiles.
-              </p>
-            </div>
+            <p className="text-sm text-[#c5cbe6]">
+              Cuanto más específica, mejores palabras: "Películas de terror" o "Instrumentos musicales".
+            </p>
 
-            <p className="text-xs text-white/40 text-center">
-              Las categorías personalizadas solo duran esta sesión
+            <p className="text-sm text-[#c5cbe6]">
+              Las categorías que crees se pierden al salir de esta pantalla
             </p>
           </motion.div>
         </motion.div>

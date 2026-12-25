@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import CategorySelectScreen from '../src/screens/CategorySelect';
 import GameSetupScreen from '../src/screens/GameSetup';
+import RevealRolesScreen from '../src/screens/RevealRoles';
 import RoundEndScreen from '../src/screens/RoundEnd';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -120,9 +121,9 @@ test('cancelling the custom category while it loads discards it', async () => {
 });
 
 test.each([
-  [[2], 'EL IMPOSTOR ERA:', 'Jugador 2'],
-  [[1, 3], 'LOS IMPOSTORES ERAN:', 'Jugadores 1 y 3'],
-  [[1, 3, 5], 'LOS IMPOSTORES ERAN:', 'Jugadores 1, 3 y 5'],
+  [[2], 'El impostor era', 'Jugador 2'],
+  [[1, 3], 'Los impostores eran', 'Jugadores 1 y 3'],
+  [[1, 3, 5], 'Los impostores eran', 'Jugadores 1, 3 y 5'],
 ])('the round end reveals impostors %j only on request', (impostorNumbers, title, text) => {
   render(
     <RoundEndScreen
@@ -142,4 +143,37 @@ test.each([
   expect(screen.getByText(title)).toBeTruthy();
   expect(screen.getByText(text)).toBeTruthy();
   expect(screen.getByText('arquero')).toBeTruthy();
+});
+
+test('the pass screen has a color per player and never hints at the role', async () => {
+  const passScreens = async (roles: Array<'normal' | 'impostor'>) => {
+    const onComplete = vi.fn();
+    render(
+      <RevealRolesScreen
+        players={roles.map((role, i) => ({ id: i + 1, role }))}
+        word="arquero"
+        onComplete={onComplete}
+        onBack={() => {}}
+      />
+    );
+    const seen: string[] = [];
+    for (const role of roles) {
+      const ready = await screen.findByRole('button', { name: /estoy listo/i });
+      seen.push(screen.getByTestId('reveal-screen').outerHTML.replace(/opacity: [\d.]+;?|transform: [^;"]+;?/g, ''));
+      expect(screen.queryByText('arquero')).toBeNull();
+      fireEvent.click(ready);
+      fireEvent.click(await screen.findByRole('button', { name: /ver mi rol/i }));
+      await screen.findByText(role === 'impostor' ? 'IMPOSTOR' : 'arquero');
+      fireEvent.click(await screen.findByRole('button', { name: /siguiente|empezar a jugar/i }));
+    }
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    cleanup();
+    return seen.map((html) => html.match(/background-color: [^;"]+/)?.[0]);
+  };
+
+  const first = await passScreens(['normal', 'impostor']);
+  const second = await passScreens(['impostor', 'normal']);
+  expect(first[0]).toBeTruthy();
+  expect(first[0]).not.toBe(first[1]);
+  expect(second).toEqual(first);
 });

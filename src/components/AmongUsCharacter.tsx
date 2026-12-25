@@ -9,6 +9,8 @@ interface AmongUsCharacterProps {
   variant?: AmongUsVariant;
   design?: AmongUsStyle;
   className?: string;
+  /** Neon design only: off for dark ink on a bright background */
+  glow?: boolean;
 }
 
 /* ── Helpers ──────────────────────────────────────────────────────────── */
@@ -232,9 +234,10 @@ function SmoothChar({ color, variant }: { color: string; variant: AmongUsVariant
    Body = glowing outline only (no fill). Matches the game's neon theme.
    ════════════════════════════════════════════════════════════════════════ */
 
-function NeonChar({ color, variant }: { color: string; variant: AmongUsVariant }) {
+function NeonChar({ color, variant, glow }: { color: string; variant: AmongUsVariant; glow: boolean }) {
   const glowFull = rgba(color, 1);
   const id = color.replace('#', 'nc');
+  const bodyGlow = glow ? `url(#neon-glow-${id})` : undefined;
   const isImp  = variant === 'impostor';
   const isDead = variant === 'dead';
 
@@ -273,16 +276,16 @@ function NeonChar({ color, variant }: { color: string; variant: AmongUsVariant }
       {/* ── Glowing outlines ── */}
       {/* Body */}
       <path d={bodyPath} fill="none" stroke={glowFull} strokeWidth="2.5"
-        strokeLinecap="round" filter={`url(#neon-glow-${id})`} />
+        strokeLinecap="round" filter={bodyGlow} />
       {/* Left leg */}
       <rect x="18" y="93" width="23" height="25" rx="10" fill="none"
-        stroke={glowFull} strokeWidth="2.5" filter={`url(#neon-glow-${id})`} />
+        stroke={glowFull} strokeWidth="2.5" filter={bodyGlow} />
       {/* Right leg */}
       <rect x="59" y="93" width="23" height="25" rx="10" fill="none"
-        stroke={glowFull} strokeWidth="2.5" filter={`url(#neon-glow-${id})`} />
+        stroke={glowFull} strokeWidth="2.5" filter={bodyGlow} />
       {/* Backpack */}
       <rect x="81" y="52" width="15" height="28" rx="7" fill={rgba(color, 0.1)}
-        stroke={glowFull} strokeWidth="2" filter={`url(#neon-glow-${id})`} />
+        stroke={glowFull} strokeWidth="2" filter={bodyGlow} />
 
       {/* ── Visor ── */}
       {isDead ? (
@@ -344,6 +347,7 @@ const AmongUsCharacter: React.FC<AmongUsCharacterProps> = ({
   variant  = 'crewmate',
   design   = 'smooth',
   className = '',
+  glow = true,
 }) => {
   const aspectRatio = design === 'pixel' ? 100 / 120 : 100 / 128;
   const h = Math.round(size / aspectRatio);
@@ -355,7 +359,7 @@ const AmongUsCharacter: React.FC<AmongUsCharacterProps> = ({
     >
       {design === 'pixel'  && <PixelChar  color={color} variant={variant} />}
       {design === 'smooth' && <SmoothChar color={color} variant={variant} />}
-      {design === 'neon'   && <NeonChar   color={color} variant={variant} />}
+      {design === 'neon'   && <NeonChar   color={color} variant={variant} glow={glow} />}
     </div>
   );
 };
