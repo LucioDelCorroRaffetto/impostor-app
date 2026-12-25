@@ -55,6 +55,30 @@ function isCacheValid(createdAt: number): boolean {
   return Date.now() - createdAt < CACHE_EXPIRATION;
 }
 
+async function requestWords(category: string): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch('/api/generate-category', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ category }),
+    });
+  } catch {
+    throw new Error('No se pudo conectar. Revisá tu conexión a internet.');
+  }
+
+  if (!response.ok) {
+    console.error('Category API error:', response.status);
+    const data = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(data?.error || 'No se pudo generar la categoría. Intenta de nuevo.');
+  }
+
+  const data = (await response.json().catch(() => null)) as { words?: unknown } | null;
+  return data?.words;
+}
+
 export async function generateCategoryWords(category: string): Promise<string[]> {
   const cacheKey = sanitizeCacheKey(category);
   const storage = getCacheStorage();
@@ -62,7 +86,6 @@ export async function generateCategoryWords(category: string): Promise<string[]>
 
   if (cached && isCacheValid(cached.createdAt)) {
     if (Array.isArray(cached.words) && cached.words.length >= 5 && cached.words.every(w => typeof w === 'string' && w.length >= 3)) {
-      console.log('Returning cached words:', cached.words);
       return cached.words;
     } else {
       console.warn('Invalid cached data, clearing cache');
@@ -72,74 +95,32 @@ export async function generateCategoryWords(category: string): Promise<string[]>
   }
 
   if (!cacheKey) {
-    throw new Error('Invalid category name');
+    throw new Error('Escribí un nombre de categoría válido.');
   }
 
-  try {
-    const response = await fetch('/api/generate-category', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ category }),
-    });
+  const parsed = await requestWords(category);
 
-    if (!response.ok) {
-
-      let errorMessage = response.statusText;
-      const contentType = response.headers.get('content-type');
-      
-      try {
-        if (contentType?.includes('application/json')) {
-          const errorData = (await response.json()) as { error?: string };
-          errorMessage = errorData.error || errorMessage;
-        } else {
-
-          const text = await response.text();
-          errorMessage = text.substring(0, 100);
-        }
-      } catch {
-
-        errorMessage = response.statusText;
-      }
-
-      throw new Error(
-        `API Error (${response.status}): ${errorMessage}`
-      );
-    }
-
-    const data = (await response.json()) as { words: string[] };
-    const parsed = data.words;
-
-    if (!parsed || !Array.isArray(parsed) || parsed.length === 0) {
-      throw new Error('Invalid response format from API');
-    }
-
-    const sanitized = sanitizeWords(parsed);
-
-    // 10 unique words is enough for a party game — the word selector handles repetition gracefully.
-    // We never pad with unrelated generic words since they break the game experience.
-    const MIN_WORDS = 10;
-    const finalWords = sanitized;
-
-    if (sanitized.length < MIN_WORDS) {
-      throw new Error(`No se generaron suficientes palabras para esta categoría (${sanitized.length}). Intentá con una categoría más específica.`);
-    }
-
-
-    storage[cacheKey] = {
-      words: finalWords,
-      createdAt: Date.now(),
-    };
-    saveCacheStorage(storage);
-
-    return finalWords;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw new Error(`Failed to generate category: ${error.message}`);
-    }
-    throw error;
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new Error('No se pudo generar la categoría. Intenta de nuevo.');
   }
+
+  const finalWords = sanitizeWords(parsed);
+
+  // 10 unique words is enough for a party game — the word selector handles repetition gracefully.
+  // We never pad with unrelated generic words since they break the game experience.
+  const MIN_WORDS = 10;
+
+  if (finalWords.length < MIN_WORDS) {
+    throw new Error(`No se generaron suficientes palabras para esta categoría (${finalWords.length}). Probá con otra.`);
+  }
+
+  storage[cacheKey] = {
+    words: finalWords,
+    createdAt: Date.now(),
+  };
+  saveCacheStorage(storage);
+
+  return finalWords;
 }
 
 function formatCategoryName(raw: string): string {
@@ -149,77 +130,32 @@ function formatCategoryName(raw: string): string {
 }
 
 export async function generateRandomAbsurdCategory(): Promise<string> {
-  try {
-    const response = await fetch('/api/generate-category', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        category: 'random category names for a party game in Spanish',
-      }),
-    });
+  const parsed = await requestWords('random category names for a party game in Spanish');
 
-    if (!response.ok) {
+  const fallbackCategories = [
+    'cosas raras de una nevera alienígena',
+    'trabajos que podría tener un pingüino',
+    'objetos que un mago podría perder',
+    'cosas que un dinosaurio programador tendría',
+    'juegos que sólo existen en sueños',
+  ];
 
-      let errorMessage = response.statusText;
-      const contentType = response.headers.get('content-type');
-      
-      try {
-        if (contentType?.includes('application/json')) {
-          const errorData = (await response.json()) as { error?: string };
-          errorMessage = errorData.error || errorMessage;
-        } else {
+  const names = Array.isArray(parsed)
+    ? parsed.filter((name): name is string => typeof name === 'string')
+    : [];
+  const candidates = names.length > 0 ? names : fallbackCategories;
 
-          const text = await response.text();
-          errorMessage = text.substring(0, 100);
-        }
-      } catch {
+  let available = candidates.filter((name) => !usedAbsurdCategories.has(name.toLowerCase()));
 
-        errorMessage = response.statusText;
-      }
-
-      throw new Error(`Failed to generate absurd category: ${errorMessage}`);
-    }
-
-    const data = (await response.json()) as { words: string[] };
-    const parsed = data.words;
-
-    const fallbackCategories = [
-      'cosas raras de una nevera alienígena',
-      'trabajos que podría tener un pingüino',
-      'objetos que un mago podría perder',
-      'cosas que un dinosaurio programador tendría',
-      'juegos que sólo existen en sueños',
-    ];
-
-    const safeParsed = Array.isArray(parsed) && parsed.length > 0 ? parsed : fallbackCategories;
-
-    const availableCategories = safeParsed.filter(
-      (cat) => typeof cat === 'string' && !usedAbsurdCategories.has(cat.toLowerCase())
-    );
-
-    if (availableCategories.length === 0) {
-      usedAbsurdCategories.clear();
-      availableCategories.push(...parsed);
-    }
-
-    const selectedCategory =
-      availableCategories[Math.floor(Math.random() * availableCategories.length)];
-
-    const formatted = formatCategoryName(selectedCategory);
-
-    usedAbsurdCategories.add(formatted.toLowerCase());
-
-    return formatted;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw new Error(
-        `Failed to generate absurd category: ${error.message}`
-      );
-    }
-    throw error;
+  if (available.length === 0) {
+    usedAbsurdCategories.clear();
+    available = candidates;
   }
+
+  const selected = formatCategoryName(available[Math.floor(Math.random() * available.length)]);
+  usedAbsurdCategories.add(selected.toLowerCase());
+
+  return selected;
 }
 
 export function clearCategoryCache(category: string): void {

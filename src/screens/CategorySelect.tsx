@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronLeft, Loader } from 'lucide-react';
+import { ChevronLeft, Loader, X } from 'lucide-react';
 import React, { useMemo } from 'react';
 import CategoryCard from '../components/CategoryCard';
 import { categories } from '../data/categories';
@@ -27,6 +27,35 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
     Array<{ id: number; x: number; y: number; color: string }>
   >([]);
 
+  // Bumped whenever the player does something else, so late AI results are ignored
+  const requestId = React.useRef(0);
+  const selectTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const cancelPending = () => {
+    requestId.current++;
+    clearTimeout(selectTimer.current);
+    setIsLoading(false);
+  };
+
+  React.useEffect(
+    () => () => {
+      requestId.current++;
+      clearTimeout(selectTimer.current);
+    },
+    []
+  );
+
+  const handleBack = () => {
+    cancelPending();
+    onBack();
+  };
+
+  const closeCustomInput = () => {
+    cancelPending();
+    setShowCustomInput(false);
+    setError(null);
+  };
+
   const createBurst = () => {
     const centerX = typeof window !== 'undefined' ? window.innerWidth / 2 : 160;
     const centerY = typeof window !== 'undefined' ? window.innerHeight / 2 : 300;
@@ -45,8 +74,10 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
     categoryId: string,
     category?: (typeof customCategories extends Map<string, infer T> ? T : never)
   ) => {
+    cancelPending();
+    setError(null);
     setSelectedCategory(categoryId);
-    setTimeout(() => {
+    selectTimer.current = setTimeout(() => {
       if (category) {
         onCategorySelect(categoryId, { name: category.name, words: category.words });
       } else {
@@ -60,20 +91,19 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
 
   const handleGenerateCategory = async () => {
     if (!customCategoryInput.trim()) {
-      setError('Please enter a category name');
+      setError('Escribí un nombre de categoría.');
       return;
     }
 
+    cancelPending();
+    const currentRequest = requestId.current;
     vibrate(30);
     setIsLoading(true);
     setError(null);
 
     try {
       const words = await generateCategoryWords(customCategoryInput);
-
-      if (words.length === 0) {
-        throw new Error('No words generated');
-      }
+      if (currentRequest !== requestId.current) return;
 
       const categoryId = `custom_${Date.now()}`;
       const newCategory = {
@@ -93,38 +123,37 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
       setSelectedCategory(categoryId);
       createBurst();
 
-      setTimeout(() => {
+      selectTimer.current = setTimeout(() => {
         onCategorySelect(categoryId, {
           name: customCategoryInput,
           words: words,
         });
       }, 300);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to generate category';
+      if (currentRequest !== requestId.current) return;
+      const message = err instanceof Error ? err.message : 'No se pudo generar la categoría.';
       setError(message);
       console.error('Error generating category:', err);
     } finally {
-      setIsLoading(false);
+      if (currentRequest === requestId.current) setIsLoading(false);
     }
   };
 
   const handleGenerateRandomCategory = async () => {
+    if (isLoading) return;
+
+    cancelPending();
+    const currentRequest = requestId.current;
     vibrate(30);
     setIsLoading(true);
     setError(null);
 
     try {
       const randomCategoryName = await generateRandomAbsurdCategory();
-
-      if (!randomCategoryName) {
-        throw new Error('Failed to generate random category name');
-      }
+      if (currentRequest !== requestId.current) return;
 
       const words = await generateCategoryWords(randomCategoryName);
-
-      if (words.length === 0) {
-        throw new Error('No words generated');
-      }
+      if (currentRequest !== requestId.current) return;
 
       const categoryId = `custom_${Date.now()}`;
       const newCategory = {
@@ -142,18 +171,19 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
       setSelectedCategory(categoryId);
       createBurst();
 
-      setTimeout(() => {
+      selectTimer.current = setTimeout(() => {
         onCategorySelect(categoryId, {
           name: randomCategoryName,
           words: words,
         });
       }, 300);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to generate random category';
+      if (currentRequest !== requestId.current) return;
+      const message = err instanceof Error ? err.message : 'No se pudo generar la categoría.';
       setError(message);
       console.error('Error generating random category:', err);
     } finally {
-      setIsLoading(false);
+      if (currentRequest === requestId.current) setIsLoading(false);
     }
   };
 
@@ -172,7 +202,7 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
         transition={{ duration: 0.3 }}
       >
         <button
-          onClick={onBack}
+          onClick={handleBack}
           className="btn-neon btn-neon-purple p-2 sm:p-3 flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12"
           aria-label="Volver"
         >
@@ -225,6 +255,7 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
             emoji="✨"
             isSelected={showCustomInput}
             onClick={() => {
+              cancelPending();
               setShowCustomInput(true);
               setError(null);
               setCustomCategoryInput('');
@@ -272,8 +303,7 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
                   handleGenerateCategory();
                 }
                 if (e.key === 'Escape') {
-                  setShowCustomInput(false);
-                  setError(null);
+                  closeCustomInput();
                 }
               }}
               placeholder="Ej: Películas de terror"
@@ -294,12 +324,8 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
 
             <div className="flex flex-col sm:flex-row gap-3">
               <button
-                onClick={() => {
-                  setShowCustomInput(false);
-                  setError(null);
-                }}
-                disabled={isLoading}
-                className="flex-1 btn-neon btn-neon-purple px-4 py-2 text-sm font-bold disabled:opacity-50"
+                onClick={closeCustomInput}
+                className="flex-1 btn-neon btn-neon-purple px-4 py-2 text-sm font-bold"
               >
                 Cancelar
               </button>
@@ -331,6 +357,21 @@ const CategorySelectScreen: React.FC<CategorySelectScreenProps> = ({
             </p>
           </motion.div>
         </motion.div>
+      )}
+
+      {/* Errors outside the modal (random category) */}
+      {error && !showCustomInput && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm z-50">
+          <div
+            role="alert"
+            className="flex items-center gap-3 p-3 rounded-2xl bg-red-950 border-2 border-red-500 text-red-200 text-sm"
+          >
+            <p className="flex-1">{error}</p>
+            <button onClick={() => setError(null)} aria-label="Cerrar aviso" className="shrink-0 p-1">
+              <X size={18} />
+            </button>
+          </div>
+        </div>
       )}
 
       {isLoading && (

@@ -68,24 +68,35 @@ export default async function handler(
     return null;
   }
 
-  // Ordered list of free models to try. If one is unavailable, the next is used.
+  // Free models, tried in order. Reasoning is off (or minimal) because its tokens count
+  // against max_tokens and can leave the answer empty.
   const FREE_MODELS = [
-    'nvidia/nemotron-3-super-120b-a12b:free',
-    'google/gemma-4-31b-it:free',
-    'google/gemma-4-26b-a4b-it:free',
-    'minimax/minimax-m2.5:free',
-    'openrouter/free',
+    { id: 'particle-ai/particle-1:free', reasoning: { enabled: false } },
+    { id: 'nvidia/nemotron-3.5-super-vl:free', reasoning: { enabled: false } },
+    { id: 'nvidia/nemotron-3.5-lightning:free', reasoning: { enabled: false } },
+    { id: 'google/gemma-4-31b-it:free', reasoning: { enabled: false } },
+    { id: 'google/gemma-4-26b-a4b-it:free', reasoning: { enabled: false } },
+    { id: 'openrouter/free', reasoning: { effort: 'low' } },
   ];
+  const MAX_TOKENS = 2000;
+  const MODEL_TIMEOUT_MS = 15_000;
+  // Stay below maxDuration in vercel.json so the client always gets a JSON error.
+  const TOTAL_TIMEOUT_MS = 50_000;
 
   async function callModel(prompt: string): Promise<string[]> {
     let lastError: Error | null = null;
+    const deadline = Date.now() + TOTAL_TIMEOUT_MS;
 
-    for (const model of FREE_MODELS) {
+    for (const { id: model, reasoning } of FREE_MODELS) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) break;
+
       try {
         console.log(`Trying model: ${model}`);
 
         const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
+          signal: AbortSignal.timeout(Math.min(MODEL_TIMEOUT_MS, remaining)),
           headers: {
             Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
             'Content-Type': 'application/json',
@@ -104,7 +115,8 @@ export default async function handler(
               { role: 'user', content: prompt },
             ],
             temperature: 0.7,
-            max_tokens: 500,
+            max_tokens: MAX_TOKENS,
+            reasoning,
           }),
         });
 
@@ -154,6 +166,7 @@ export default async function handler(
       .filter(w => /^[a-záéíóúüñ]+$/i.test(w))  // no hyphens, no spaces, no English
       .filter(w => w.length >= 3 && w.length <= 30)
       .filter(w => !PLACEHOLDER_RE.test(w))
+      .filter((w, i, all) => all.indexOf(w) === i)
       .slice(0, 30);
   }
 

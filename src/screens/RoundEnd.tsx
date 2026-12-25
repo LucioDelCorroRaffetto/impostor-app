@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 interface RoundEndScreenProps {
   categoryName: string;
   word: string;
-  starterPlayerNumber: number;
+  impostorNumbers: number[];
   onNewRound: () => void;
   onChangeCategory: () => void;
   onHome: () => void;
@@ -37,7 +37,7 @@ function generateConfetti(count: number): ConfettiPiece[] {
 const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
   categoryName,
   word,
-  starterPlayerNumber,
+  impostorNumbers,
   onNewRound,
   onChangeCategory,
   onHome,
@@ -114,38 +114,15 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <p className="text-xs sm:text-sm text-neon-cyan mb-4">¿Quieren saber cuál era la palabra?</p>
+          <p className="text-xs sm:text-sm text-neon-cyan mb-4">¿Ya votaron? Descubran quién mentía</p>
           <motion.button
             onClick={() => setShowWord(true)}
             className="btn-neon btn-neon-yellow w-full py-3 sm:py-4 text-sm sm:text-base"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            👀 Ver Palabra
+            👀 Revelar impostor y palabra
           </motion.button>
-        </motion.div>
-
-        {/* Starter player announcement */}
-        <motion.div
-          className="card-glow-pink text-center py-6 sm:py-8 px-4 border-2 border-neon-pink/50 rounded-3xl"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <p className="text-xs sm:text-sm text-neon-pink mb-2">🎯 QUIÉN EMPIEZA</p>
-
-          <div className="relative inline-flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-neon-pink/30 via-neon-purple/20 to-neon-cyan/20 blur-lg" />
-            <motion.p
-              className="relative text-4xl sm:text-5xl md:text-6xl font-display font-black text-transparent bg-gradient-to-r from-neon-pink to-neon-purple bg-clip-text"
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              JUGADOR {starterPlayerNumber}
-            </motion.p>
-          </div>
-
-          <p className="text-xs sm:text-sm text-neon-pink/75 mt-3">¡Empieza diciendo tu palabra!</p>
         </motion.div>
 
         {/* Buttons */}
@@ -227,6 +204,15 @@ const RoundEndScreen: React.FC<RoundEndScreenProps> = ({
               >
                 <p className="text-4xl sm:text-5xl mb-4">🔤</p>
               </motion.div>
+
+              <p className="text-xs sm:text-sm text-red-300 mb-2">
+                {impostorNumbers.length === 1 ? 'EL IMPOSTOR ERA:' : 'LOS IMPOSTORES ERAN:'}
+              </p>
+              <p className="text-2xl sm:text-3xl font-display font-black text-red-400 break-words mb-6">
+                {impostorNumbers.length === 1
+                  ? `Jugador ${impostorNumbers[0]}`
+                  : `Jugadores ${impostorNumbers.slice(0, -1).join(', ')} y ${impostorNumbers[impostorNumbers.length - 1]}`}
+              </p>
 
               <p className="text-xs sm:text-sm text-neon-cyan mb-3">LA PALABRA ERA:</p>
               <motion.p

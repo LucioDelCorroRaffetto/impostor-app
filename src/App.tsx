@@ -225,7 +225,7 @@ function App() {
         >
           <RoundEndScreen
             categoryName={gameState.categoryName}
-            starterPlayerNumber={gameState.starterPlayerNumber}
+            impostorNumbers={gameState.players.filter(p => p.role === 'impostor').map(p => p.id)}
             word={gameState.word}
             onNewRound={handleNewRound}
             onChangeCategory={handleChangeCategory}

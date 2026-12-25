@@ -19,6 +19,12 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const maxImpostors = Math.max(1, players - 1);
 
+  const handlePlayersChange = (value: number) => {
+    setPlayers(value);
+    // Fewer players lowers the impostor limit, so bring the current value down with it
+    setImpostors((current) => Math.min(current, Math.max(1, value - 1)));
+  };
+
   const handleImpostorsChange = (value: number) => {
     setImpostors(Math.min(value, maxImpostors));
   };
@@ -62,7 +68,7 @@ const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           minPlayers={3}
           impostors={impostors}
           maxImpostors={maxImpostors}
-          onPlayersChange={setPlayers}
+          onPlayersChange={handlePlayersChange}
           onImpostorsChange={handleImpostorsChange}
         />
       </motion.div>
